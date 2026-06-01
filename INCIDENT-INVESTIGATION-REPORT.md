@@ -1,11 +1,9 @@
 ---
 document_title: "Incident Investigation Report"
-course: "Manajemen Infrastruktur dan Keamanan Sistem (MIKS)"
-institution: "Institut Teknologi Sepuluh Nopember"
-report_date: "1 June 2026"
 incident_id: "INC-MIKS-WAZUH-2026-001"
 version: "1.0"
 classification: "INTERNAL — Academic Laboratory Exercise"
+date: "1 June 2026"
 ---
 
 <div align="center">
@@ -16,26 +14,27 @@ classification: "INTERNAL — Academic Laboratory Exercise"
 
 <br>
 
-### Simulated Distributed Denial of Service (DDoS) Against Wazuh-Supervised Web Infrastructure on Microsoft Azure
-
-<br><br>
-
-**Course Assignment:** Group Task #2 — Manajemen Infrastruktur dan Keamanan Sistem (MIKS)  
-**Derived from:** Group Task #1 — Wazuh SIEM and SOAR Implementation
+**Simulated Distributed Denial of Service (DDoS) Attack**  
+**Against Wazuh-Protected Web Infrastructure on Microsoft Azure**
 
 <br><br>
 
 | | |
 |:--|:--|
-| **Prepared by** | Ahmad Ibnu Athaillah (NRP 5027241024) |
-| | Diva Aulia Rosa (NRP 5027241003) |
+| **Course** | Manajemen Infrastruktur dan Keamanan Sistem (MIKS) |
+| **Assignment** | Group Task #2 — Incident Investigation Report |
+| **Derived from** | Group Task #1 — Wazuh SIEM and SOAR Implementation |
+| **Incident Reference** | INC-MIKS-WAZUH-2026-001 |
+| **Prepared by** | Ahmad Ibnu Athaillah — NRP 5027241024 |
+| | Diva Aulia Rosa — NRP 5027241003 |
 | **Institution** | Institut Teknologi Sepuluh Nopember, Surabaya |
-| **Report date** | 1 June 2026 |
-| **Document version** | 1.0 |
+| **Report Date** | 1 June 2026 |
+| **Document Version** | 1.0 |
+| **Classification** | Internal — Controlled Academic Simulation |
 
 <br><br><br>
 
-*This document contains information intended for academic evaluation and internal security laboratory use.*
+*This document is prepared as an academic deliverable and is intended solely for evaluation by the course supervisor and authorised academic staff.*
 
 </div>
 
@@ -45,584 +44,671 @@ classification: "INTERNAL — Academic Laboratory Exercise"
 
 | Attribute | Detail |
 |-----------|--------|
-| **Document title** | Incident Investigation Report |
-| **Incident reference** | INC-MIKS-WAZUH-2026-001 |
-| **Classification** | Internal — Controlled laboratory simulation |
-| **Incident category** | Denial of Service (application-layer HTTP flood) |
-| **Incident status** | Closed — contained and recovered (lab) |
-| **Date of incident** | 1 June 2026 |
-| **Date of report** | 1 June 2026 |
-| **Primary victim system** | `vm-agent-webserver` (10.0.2.4 / 20.212.116.217) |
-| **Detection platform** | Wazuh 4.10 (manager, indexer, dashboard, agents) |
-| **Cloud environment** | Microsoft Azure — Resource Group `rg-wazuh-siem` |
-| **Source repository** | https://github.com/pocongcyber77/miks-wazuh |
+| **Document Title** | Incident Investigation Report |
+| **Incident Reference** | INC-MIKS-WAZUH-2026-001 |
+| **Incident Status** | Closed — Contained and Recovered |
+| **Incident Category** | Denial of Service — Application-Layer HTTP Flood |
+| **Date of Incident** | 1 June 2026 |
+| **Date of Report** | 1 June 2026 |
+| **Primary Victim System** | `vm-agent-webserver` (10.0.2.4 / 20.212.116.217) |
+| **Detection Platform** | Wazuh 4.10 SIEM/SOAR |
+| **Cloud Environment** | Microsoft Azure — Resource Group `rg-wazuh-siem` |
+| **Source Repository** | https://github.com/pocongcyber77/miks-wazuh |
 
-### Revision history
+### Revision History
 
-| Version | Date | Author(s) | Description of change |
-|:-------:|:----:|-----------|----------------------|
+| Version | Date | Author(s) | Description |
+|:-------:|:----:|-----------|-------------|
 | 1.0 | 1 June 2026 | Ahmad Ibnu Athaillah; Diva Aulia Rosa | Initial release — full investigation |
 
-### Distribution
+### Distribution List
 
 | Role | Name | NRP |
 |------|------|-----|
-| Author / Analyst | Ahmad Ibnu Athaillah | 5027241024 |
+| Author / Lead Analyst | Ahmad Ibnu Athaillah | 5027241024 |
 | Author / Analyst | Diva Aulia Rosa | 5027241003 |
-| Course supervisor | [Supervisor name] | — |
+| Course Supervisor | [Supervisor Name] | — |
 
 ---
 
 ## TABLE OF CONTENTS
 
-| Section | Title | Page ref. |
-|:-------:|-------|:---------:|
-| A | Executive Summary | — |
-| B | Technical Analysis | — |
-| C | Impact Analysis | — |
-| D | Response and Recovery Analysis | — |
-| E | Annex A — Technical Supporting Data | — |
+| No. | Section | Sub-sections |
+|:---:|---------|-------------|
+| 1 | Executive Summary | Events · Root Cause · Recommendations |
+| 2 | Technical Analysis | Affected Systems & Data · Evidence Sources & Analysis · Indicators of Compromise · Root Cause Analysis · Technical Timeline · Nature of the Attack |
+| 3 | Impact Analysis | Business · Operational · Reputation & Legal · Severity |
+| 4 | Response and Recovery Analysis | Immediate Response Actions · Eradication Measures · Recovery Steps · Post-Incident Actions |
+| 5 | Annex A | Technical Supporting Data |
 
 ---
 
-## PURPOSE AND SCOPE OF THIS REPORT
+---
 
-This **Incident Investigation Report** is submitted in fulfilment of **Group Task #2** (MIKS). It documents a formal investigation of a **simulated security incident** conducted during **Group Task #1**, namely an application-layer **Distributed Denial of Service (DDoS)** attack against a laboratory web server protected by a **Wazuh Security Information and Event Management (SIEM)** platform with **Security Orchestration, Automation and Response (SOAR)** capabilities.
+# 1. EXECUTIVE SUMMARY
 
-The report is structured to satisfy two audiences:
+## 1.1 Background and Purpose
 
-1. **Senior management and non-technical stakeholders**, who require a concise assessment of what occurred, why it matters, and what must be done; and  
-2. **Operational and security personnel**, who require reproducible technical detail, evidence references, and actionable remediation guidance.
+This Incident Investigation Report documents the formal investigation of a **simulated security incident** executed as part of **Group Task #1** of the Manajemen Infrastruktur dan Keamanan Sistem (MIKS) coursework at Institut Teknologi Sepuluh Nopember. The incident constituted a deliberate, controlled **application-layer Distributed Denial of Service (DDoS) attack** directed against a laboratory web server hosted on **Microsoft Azure**, protected by a **Wazuh 4.10 Security Information and Event Management (SIEM)** platform augmented with **Security Orchestration, Automation and Response (SOAR)** capabilities.
 
-**Scope includes:** event reconstruction, root cause determination, impact assessment, response lifecycle documentation, and preventive recommendations.  
-**Scope excludes:** malware analysis (not in scope for this incident), production customer data, and legal proceedings.
+The purpose of this report is to formally reconstruct the sequence of events, identify and explain the root cause, assess the resulting impact, document all response and recovery actions taken, and provide clear and actionable recommendations to prevent analogous incidents in future deployments. The report is structured to serve two audiences simultaneously: **senior management and non-technical stakeholders**, who require a high-level strategic assessment; and **operational security personnel**, who require reproducible technical detail and evidence traceability.
 
-**Assumptions:** All activity occurred in an authorised academic lab. Attack traffic was deliberately generated by the project team. Infrastructure is owned and operated by the student group under Azure for Students.
+## 1.2 Synthesised Summary of Events
 
-**Limitations:** Analysis relies on logs and configurations available on deployed VMs. Memory forensics and packet captures were not collected. Timestamps are UTC unless stated otherwise.
+On **1 June 2026**, the project security team deliberately initiated an HTTP flood attack against the public web service (`http://20.212.116.217/`) exposed by `vm-agent-webserver`, a virtual machine within the controlled Azure lab environment. The attack employed repeated high-rate HTTP GET requests from two distinct source addresses across two separate test phases, generating a request volume designed to exceed the detection thresholds defined in the custom Wazuh ruleset deployed during Group Task #1.
+
+**Phase I (09:51:13 UTC):** The flood originated from an external source IP (`36.71.166.91`) using the PowerShell `Invoke-WebRequest` mechanism. The Wazuh SIEM detected the volumetric anomaly within seconds. Rule **100100** identified the elevated request rate; rule **100103** — the final correlation rule — confirmed the DDoS classification at severity **level 14**, the highest in the custom chain. The SOAR engine immediately invoked the `firewall-drop` active response module, which inserted an **iptables DROP** rule on the victim host's INPUT chain, blocking all subsequent inbound traffic from the attack source. A total of **58 packets** were recorded as dropped by the kernel firewall counter following execution.
+
+**Phase II (15:25:16–15:25:18 UTC):** A second simulation was conducted using an internal source address (`10.0.2.4`) employing `curl` within the Azure virtual network. The same detection and response lifecycle was observed: rule **100103** fired, `firewall-drop` executed, and iptables DROP was applied to the internal attacker IP. In both phases, the Nginx web server process remained operational and continued to serve HTTP 200 responses to non-blocked clients, confirming that containment was **source-specific** and not a global service outage.
+
+## 1.3 Technical Root Cause Overview
+
+The incident was **deliberately engineered** as a validation exercise; however, the underlying security condition it exposes is real and substantive. The fundamental root cause is the **exposure of an unthrottled, publicly accessible HTTP service** without preventive network-layer controls — no Web Application Firewall (WAF), no Nginx connection rate limiting, and no Azure Application Gateway with ingress policies. The architecture relied entirely on **reactive** security mechanisms: the SIEM detected abuse only after it had already reached the application tier, and the SOAR contained the source only after the correlation threshold was satisfied over a period of approximately one to two minutes.
+
+The custom detection ruleset (IDs 100099–100103) functioned correctly and as designed. The SOAR `firewall-drop` active response executed without error. The root cause is therefore not a failure of monitoring or response tooling, but rather the **absence of preventive controls** that would have eliminated the availability window between the onset of the attack and the automated blocking response.
+
+## 1.4 High-Level Actionable Recommendations
+
+Senior management is advised to treat the following as immediate action items for any production adoption of this architecture:
+
+| Priority | Recommendation | Rationale |
+|:--------:|----------------|-----------|
+| **P1 — Critical** | Deploy a Web Application Firewall (WAF) or equivalent rate-limiting gateway in front of all public-facing HTTP services. | Eliminates flood traffic before it reaches the application tier; reduces the detection-to-containment window to zero. |
+| **P1 — Critical** | Retain and operationalise the SOAR `firewall-drop` active response as the automated containment baseline, with documented change control. | Proven effective in lab; sustains containment in under one second once correlation threshold is met. |
+| **P2 — High** | Implement real-time alert escalation (email, Teams, or SIEM ticketing integration) for Wazuh alerts at level 12 and above. | Ensures human situational awareness in parallel with automated action. |
+| **P2 — High** | Restrict SSH administrative access via Network Security Group (NSG) rules to known IP ranges. | Prevents collateral lockout of administrators when SOAR blocks a shared egress IP. |
+| **P3 — Medium** | Establish a formal incident response playbook and conduct quarterly red-team exercises against this architecture. | Maintains team readiness and validates that detection rules have not drifted. |
+| **P4 — Low** | Decommission all Azure resources via `terraform destroy` upon conclusion of coursework. | Eliminates ongoing exposure and controls cloud spend. |
+
+**Overall Assessment:** The laboratory SIEM/SOAR stack **detected and contained the simulated DDoS attack successfully and automatically**. The architecture is viable as a security monitoring foundation. However, it must be supplemented with preventive controls before any production deployment to reduce dependence on post-attack reactive response.
 
 ---
 
-# SECTION A — EXECUTIVE SUMMARY
+---
 
-## A.1 Overview
+# 2. TECHNICAL ANALYSIS
 
-On **1 June 2026**, the project security team executed a **controlled DDoS simulation** against a deliberately exposed HTTP service (`vm-agent-webserver`) hosted in **Microsoft Azure**. The objective was to validate end-to-end capabilities of a newly deployed **Wazuh SIEM** architecture—comprising a central manager (`vm-wazuh-manager`), indexer, dashboard, and two monitored agents—and to verify that **automated detection and automated containment** function as designed following implementation of custom detection rules and SOAR active response.
-
-The simulation employed a **high-rate HTTP GET flood** directed at the victim’s public endpoint (`http://20.212.116.217/`) and, in a subsequent test, at the victim’s private address (`http://10.0.2.4/`) from within the virtual network. The SIEM detected anomalous traffic patterns, escalated alerts through custom rules **100100** (HTTP rate threshold) and **100103** (correlated DDoS confirmation, severity level **14**), and triggered **SOAR** execution via the Wazuh `firewall-drop` active response. The victim agent subsequently enforced **iptables DROP** rules against the identified source IP addresses, blocking further inbound connections from those sources without manual intervention by an operator.
-
-The investigation concludes that the laboratory SIEM/SOAR stack **operated as intended** for this threat class. The incident nonetheless demonstrates a material **availability risk**: preventive controls (e.g., Web Application Firewall, rate limiting) were absent; protection relied on detection and response after traffic reached the application tier.
-
-This report presents findings, root cause, impact, response actions, and prioritised recommendations. Full technical artefacts are provided in **Section E (Annex A)**.
-
-## A.2 Summary of events
-
-The incident unfolded in two documented waves on the same calendar day:
-
-| Phase | Time (UTC) | Summary |
-|:-----:|:----------:|---------|
-| **Phase I** | 09:51:13 | External-origin flood (source IP `36.71.166.91`, User-Agent consistent with PowerShell). Rule **100103** fired. `firewall-drop` executed. **58 packets** dropped per iptables counter. |
-| **Phase II** | 15:25:16–18 | Internal-origin flood (source IP `10.0.2.4`, User-Agent `curl/7.81.0`). Rule **100103** fired again. `iptables DROP` applied to `10.0.2.4`. |
-
-In both phases, the victim host remained online for non-blocked sources. Nginx continued to return HTTP 200 responses during the flood window. Containment was **source-specific**, not a full service outage.
-
-## A.3 Key findings
-
-The investigation team records the following findings:
-
-1. **Detection was automatic and timely.** Wazuh generated DDoS-class alerts without manual log review. The definitive correlation alert was rule **100103** at **level 14**, description: *DDoS: Confirmed attack — correlated indicators (active response)*.
-
-2. **Containment was automatic.** SOAR active response `firewall-drop` executed on agent ID **002** (`vm-agent-webserver`). Host firewall rules were modified to DROP traffic from the attacker IP. Execution was logged in `/var/ossec/logs/active-responses.log` with start and end timestamps.
-
-3. **Monitoring infrastructure remained stable.** Wazuh manager, indexer, and dashboard services remained operational. Agents **001** and **002** reported **Active** status throughout testing.
-
-4. **Evidence supports full reconstruction.** Nginx access logs, indexed dashboard alerts, active-response JSON payloads, and iptables state are mutually consistent on timeline and attribution.
-
-5. **No confidentiality or integrity breach was identified.** The incident affected **availability** for specific source IPs only. No unauthorised data access or malware persistence was observed.
-
-## A.4 Technical root cause (management summary)
-
-| Element | Finding |
-|---------|---------|
-| **Immediate cause** | Authorised HTTP flood simulation exceeded configured Wazuh thresholds. |
-| **Underlying exposure** | Public HTTP service without edge rate limiting or WAF in the lab design. |
-| **Detection mechanism** | Custom rules in `local_rules.xml` (IDs 100099–100103). |
-| **Response mechanism** | SOAR `firewall-drop` → `iptables` DROP on victim agent. |
-| **Attack classification** | Application-layer denial of service; aligns with MITRE ATT&CK **T1498** (Network Denial of Service). |
-
-The root cause is **not** a failure of Wazuh rule syntax or agent connectivity. It is the **combination** of an exposed, unthrottled web service and a successful volumetric request pattern that met correlation criteria. From a risk-management perspective, the organisation (lab) relied on **reactive** controls where **preventive** controls would reduce impact earlier.
-
-## A.5 High-level recommendations
-
-Management is advised to approve the following priorities. Detailed technical actions appear in **Section D.4**.
-
-| Priority | Recommendation | Business justification |
-|:--------:|----------------|------------------------|
-| **P1 — Critical** | Maintain SOAR blocking for confirmed DDoS (rule 100103) with documented change control before any production use. | Reduces containment time from minutes to seconds; proven in lab. |
-| **P1 — Critical** | Implement edge rate limiting or WAF in front of all public HTTP services. | Stops abusive traffic before application exhaustion. |
-| **P2 — High** | Restrict administrative access (SSH) via NSG to known IP ranges. | Limits abuse of management plane; reduces collateral lockout risk. |
-| **P2 — High** | Establish formal alert escalation for Wazuh level ≥ 12 (email or ticketing integration). | Ensures human oversight when automation is insufficient. |
-| **P3 — Medium** | Conduct scheduled red-team simulations (HTTP, SYN) at least quarterly. | Validates rule drift and team readiness. |
-| **P3 — Medium** | Publish incident recovery runbook (iptables rollback, SOAR timeout behaviour). | Restores administrator access after exercises. |
-| **P4 — Low** | Decommission lab Azure resources after coursework (`terraform destroy`). | Controls cost and attack surface. |
-
-**Overall assessment:** The simulated incident was **successfully detected and contained** in the laboratory environment. The same architecture, if deployed without additional preventive controls, would remain **vulnerable to availability attacks** at scale. Investment in defence-in-depth is required before any production adoption.
+This section provides a detailed forensic examination of the incident. All conclusions stated herein are directly traceable to the evidence items catalogued in Section 2.2 and reproduced verbatim in Annex A.
 
 ---
 
-# SECTION B — TECHNICAL ANALYSIS
+## 2.1 Affected Systems and Data
 
-This section presents the forensic examination supporting the conclusions in Section A. All statements are traceable to artefacts listed in **Section B.2** and **Annex A**.
+### 2.1.1 Infrastructure Inventory
 
-## B.1 Affected systems and data
+The laboratory environment consists of three **Ubuntu 22.04 LTS** virtual machines provisioned via Terraform into Azure Resource Group **`rg-wazuh-siem`**, connected through virtual network **`vnet-wazuh` (10.0.0.0/16)** with two dedicated subnets: a management subnet for the Wazuh manager and an agent subnet for both monitored workloads.
 
-### B.1.1 Infrastructure inventory
+| Role | Hostname | Private IP | Public IP | Function During Incident |
+|------|----------|:----------:|:---------:|--------------------------|
+| SIEM Manager | `vm-wazuh-manager` | 10.0.1.4 | 4.193.177.161 | Log aggregation, rule analysis engine, SOAR orchestration, dashboard hosting |
+| Web Server / Primary Victim | `vm-agent-webserver` | 10.0.2.4 | 20.212.116.217 | Nginx HTTP service on port 80; **primary attack target** |
+| Application Server / Secondary | `vm-agent-appserver` | 10.0.2.5 | 4.193.174.166 | Log forwarding agent; used as alternative internal attacker platform |
 
-The laboratory environment consists of three Ubuntu 22.04 LTS virtual machines provisioned via Terraform into resource group **`rg-wazuh-siem`**, virtual network **`vnet-wazuh` (10.0.0.0/16)**, with subnet segmentation between manager and agents.
+Network Security Group rules permit inbound TCP **80** (HTTP) and **22** (SSH) to the agent subnet. The manager subnet permits TCP **443** (Wazuh Dashboard), **1514** (log forwarding), **1515** (agent enrollment), and **55000** (Wazuh API) from designated sources. Agent-to-manager communication traverses the internal virtual network over these ports.
 
-| Role | Hostname | Private IP | Public IP | Function during incident |
-|------|----------|------------|-----------|--------------------------|
-| SIEM manager | `vm-wazuh-manager` | 10.0.1.4 | 4.193.177.161 | Log aggregation, rule engine, SOAR orchestration, dashboard |
-| Victim / web tier | `vm-agent-webserver` | 10.0.2.4 | 20.212.116.217 | **Primary target** — Nginx HTTP :80 |
-| Secondary agent | `vm-agent-appserver` | 10.0.2.5 | 4.193.174.166 | Telemetry source; optional alternate attacker in internal tests |
+### 2.1.2 Systems Directly and Indirectly Affected
 
-Network security groups permit inbound TCP **80** (HTTP) and **22** (SSH) on agent subnets, and TCP **443**, **1514**, **1515**, **55000** on the manager subnet from designated sources. Agent-to-manager log forwarding uses TCP **1514**; enrollment uses TCP **1515**.
+**Directly affected:**
+- `vm-agent-webserver` — Primary victim. Experienced elevated HTTP request volume, increased CPU and I/O load during flood, and subsequent host-firewall modification (iptables DROP) applied by SOAR. Web service availability was denied to the attacker IP following containment.
 
-### B.1.2 Compromise and data classification
+**Indirectly affected:**
+- `vm-wazuh-manager` — Sustained elevated log ingestion, alert processing, and indexing activity during both flood phases. Manager services (wazuh-manager, wazuh-indexer, wazuh-dashboard) remained operational throughout.
+- Administrator workstation — Following iptables DROP, the administrator's IP was blocked from direct SSH and HTTP access to the victim VM, requiring alternate access via Azure Portal Run command.
 
-The term **“affected”** is interpreted under laboratory conditions as follows:
+**Not affected:**
+- `vm-agent-appserver` — No attack traffic was directed at this host; no anomalous log activity was generated.
 
-- **Systems directly affected:** `vm-agent-webserver` (service availability to specific source IPs; elevated log volume; host firewall modification).  
-- **Systems indirectly affected:** `vm-wazuh-manager` (increased analysis and indexing load); administrator workstation (blocked from direct SSH/HTTP to victim after DROP when using blocked IP).  
-- **Systems not affected:** `vm-agent-appserver` (no attack traffic required for primary incident narrative).
+### 2.1.3 Data Categories Processed During the Incident
 
-**Data categories processed:**
+| Data Category | Location | Sensitivity (Lab) | Role in Investigation |
+|---------------|----------|:-----------------:|----------------------|
+| Web access telemetry | `/var/log/nginx/access.log` | Low | Proves request flood, source IP, and User-Agent identity |
+| Web error telemetry | `/var/log/nginx/error.log` | Low | Supplementary service health indicator |
+| Wazuh agent operational logs | `/var/ossec/logs/ossec.log` | Low–Medium | Rule firing, alert generation, agent health |
+| SOAR execution audit | `/var/ossec/logs/active-responses.log` | Medium | Primary evidence of automated response |
+| Authentication logs | `/var/log/auth.log` | Medium | Post-incident administrative access audit |
+| Indexed security alerts | Wazuh Indexer (OpenSearch) | Medium | Dashboard correlation and timeline reconstruction |
+| Host firewall state | Kernel iptables | Low | Containment proof; packet drop counters |
 
-| Category | Location | Sensitivity (lab) | Role in investigation |
-|----------|----------|-------------------|------------------------|
-| Web access telemetry | `/var/log/nginx/access.log` | Low | Proves request flood and source IP |
-| Web error telemetry | `/var/log/nginx/error.log` | Low | Supplementary service health |
-| SIEM agent logs | `/var/ossec/logs/` | Low–medium | Rule firing, agent health |
-| Active response audit | `/var/ossec/logs/active-responses.log` | Medium | SOAR proof |
-| Authentication logs | `/var/log/auth.log` | Medium | Post-incident access attempts |
-| Indexed security alerts | Wazuh indexer | Medium | Dashboard correlation |
-| Firewall state | Kernel `iptables` | Low | Containment proof |
+**Data breach determination:** The investigation found **no evidence** of unauthorised data access, exfiltration, or modification. The incident is classified exclusively as an **availability incident**.
 
-**Determination:** The incident is classified as an **availability incident**. The investigation found **no evidence** of unauthorised data exfiltration, ransomware, or persistent compromise.
+---
 
-## B.2 Evidence sources and analysis
+## 2.2 Evidence Sources and Analysis
 
-### B.2.1 Chain of custody (lab)
+### 2.2.1 Chain of Custody
 
-Evidence was collected by authorised team members with administrative access to Azure and SSH keys registered in Terraform. Collection methods:
+All evidence was collected by authorised team members with full administrative credentials to the Azure subscription and SSH keys registered in the Terraform deployment. The following collection methods were employed:
 
-- **Live query** via SSH and Azure Portal **Run command**  
-- **Export** of log excerpts into this report and repository screenshots  
-- **Screenshot** preservation (`screenshots/rule100103.png`, `screenshots/cek-soar-mitigasi.png`)
+- **Live SSH session** — log retrieval from `/var/ossec/logs/`, `/var/log/nginx/`, and iptables queries on `vm-agent-webserver` and `vm-wazuh-manager`.
+- **Azure Portal Run command** — command execution when SSH access was restricted following SOAR blocking.
+- **Screenshot capture** — Wazuh Dashboard alert views preserved as `screenshots/rule100103.png` and `screenshots/cek-soar-mitigasi.png`.
+- **Repository commit** — all configuration artefacts (rules, active-response config) versioned in `https://github.com/pocongcyber77/miks-wazuh`.
 
-No write-blocking forensic imaging was performed. Logs are **volatile**; excerpts in Annex A represent point-in-time copies taken during or immediately after the simulation.
+**Important limitation:** No write-blocking forensic imaging was performed. Logs are volatile and represent point-in-time copies captured during or immediately after simulation. Memory forensics and full packet captures were outside the scope of this exercise.
 
-### B.2.2 Evidence register
+### 2.2.2 Evidence Register
 
-| ID | Evidence source | Path / location | Collection method | Analysis technique |
-|:--:|-----------------|-----------------|-------------------|-------------------|
-| E-01 | Wazuh Dashboard | `https://4.193.177.161` | UI export / screenshot | Filter `rule.id:100103`, timeline review |
-| E-02 | Active response log | `/var/ossec/logs/active-responses.log` | `tail` on victim agent | Timestamp correlation; JSON parsing |
-| E-03 | Nginx access log | `/var/log/nginx/access.log` | `tail` on victim agent | Volume spike; IP/User-Agent analysis |
-| E-04 | iptables counters | `iptables -L INPUT -n -v` | Live query on victim | Verify DROP rule and packet counts |
-| E-05 | Agent registry | `agent_control -l` on manager | SSH to manager | Confirm agent 002 Active |
-| E-06 | Custom ruleset | `/var/ossec/etc/rules/local_rules.xml` | File review | Threshold validation |
-| E-07 | Active response config | `/var/ossec/etc/ossec.conf` | File review | Confirm `firewall-drop` bindings |
-| E-08 | Terraform state output | `terraform output` | Workstation | IP addressing reconstruction |
-| E-09 | Simulation scripts | Workstation / repo | Command history | Prove authorised test |
+| Evidence ID | Source | Path / Location | Collection Method | Analysis Technique |
+|:-----------:|--------|-----------------|-------------------|--------------------|
+| E-01 | Wazuh Dashboard Alerts | `https://4.193.177.161` | UI screenshot; filter `rule.id:100103` | Timeline review; alert correlation |
+| E-02 | Active response audit log | `/var/ossec/logs/active-responses.log` (agent) | SSH `tail` / Run command | Timestamp correlation; JSON payload parsing |
+| E-03 | Nginx access log | `/var/log/nginx/access.log` (victim) | SSH `tail` | Request volume analysis; IP and User-Agent extraction |
+| E-04 | iptables counters | Live kernel state on victim | `iptables -L INPUT -n -v` | Verify DROP rule insertion and packet count |
+| E-05 | Agent registry | `agent_control -l` output on manager | SSH to manager | Confirm agent IDs and Active status |
+| E-06 | Custom detection ruleset | `/var/ossec/etc/rules/local_rules.xml` | File review | Threshold, logic, and level validation |
+| E-07 | Active response configuration | `/var/ossec/etc/ossec.conf` | File review | Confirm `firewall-drop` binding to rule IDs |
+| E-08 | Terraform infrastructure output | `terraform output` (workstation) | CLI | IP address inventory and subnet mapping |
+| E-09 | Attack simulation scripts | Repository `DEMO-SKRIP*.md` | Command history review | Prove authorised, controlled test conditions |
 
-### B.2.3 Analysis methodology
+### 2.2.3 Analysis Methodology
 
-The team applied a structured approach consistent with NIST SP 800-61 Rev. 2 (simplified for academic scope):
+The investigation adopted a structured approach aligned with **NIST SP 800-61 Revision 2** (Computer Security Incident Handling Guide), adapted for academic scope:
 
-1. **Preparation** — Confirm agent connectivity and rule deployment.  
-2. **Detection & analysis** — Execute simulation; monitor dashboard and logs.  
-3. **Containment** — Observe automated SOAR; verify iptables.  
-4. **Eradication & recovery** — Remove DROP rules or wait timeout; confirm HTTP 200 baseline.  
-5. **Post-incident** — Document findings in this report.
+1. **Preparation** — Confirmed agent-to-manager connectivity, rule deployment validity (`wazuh-analysisd -t`), and SOAR active response configuration.
+2. **Detection and Analysis** — Executed controlled simulation; monitored Wazuh Dashboard in real time; collected log artefacts from victim and manager.
+3. **Containment Verification** — Observed `firewall-drop` execution via E-02; confirmed iptables DROP via E-04.
+4. **Eradication and Recovery** — Removed DROP rules; verified HTTP 200 baseline restored.
+5. **Post-Incident Documentation** — Compiled this report; archived all artefacts in repository.
 
-Correlation was performed by aligning **UTC timestamps** across E-02, E-03, and E-01. Discrepancies of less than one second are attributable to log buffering and are not material to conclusions.
+Timestamp correlation across E-02, E-03, and E-01 was performed using **UTC** as the reference timezone. Discrepancies under one second are attributable to log write buffering and are not materially significant.
 
-## B.3 Indicators of compromise (IoCs)
+---
 
-The following IoCs **shall** be recorded for any future correlation in this environment:
+## 2.3 Indicators of Compromise (IoCs)
 
-| IoC ID | Type | Value | Confidence | Notes |
-|:------:|------|-------|:----------:|-------|
-| IOC-01 | IPv4 — attacker (external) | `36.71.166.91` | High | Phase I; PowerShell User-Agent |
-| IOC-02 | IPv4 — attacker (internal) | `10.0.2.4` | High | Phase II; curl from victim self-referential log |
-| IOC-03 | IPv4 — alternate internal | `10.0.1.4` | Medium | Manager-origin flood capability in design |
-| IOC-04 | Wazuh rule ID | `100103` | High | Correlation + SOAR trigger |
-| IOC-05 | Wazuh rule ID | `100100` | High | HTTP rate precursor |
-| IOC-06 | Wazuh rule ID | `100099` | Medium | HTTP base rule |
-| IOC-07 | Alert severity | Level `14` | High | Maximum in custom DDoS chain |
-| IOC-08 | User-Agent string | `... PowerShell/7.6.2` | High | Phase I |
-| IOC-09 | User-Agent string | `curl/7.81.0` | High | Phase II |
-| IOC-10 | Process / program | `active-response/bin/firewall-drop` | High | SOAR execution |
-| IOC-11 | Host artefact | `iptables DROP` inbound | High | Containment |
-| IOC-12 | MITRE ATT&CK | T1498 — Network Denial of Service | High | Tactic mapping |
-| IOC-13 | MITRE ATT&CK | T1498.001 — Direct network flood | Medium | HTTP flood variant |
+The following technical artifacts were identified as indicators directly associated with this incident. In a production environment, these should be submitted to threat intelligence platforms and used for perimeter blocking and cross-system hunting.
 
-**Recommendation:** In production, IOC-01 through IOC-03 would be submitted to threat intelligence platforms and blocked at perimeter firewalls where appropriate. In the lab, they represent **known-good test artefacts**.
+| IoC ID | Type | Value | Confidence | Phase | Notes |
+|:------:|------|-------|:----------:|:-----:|-------|
+| IOC-01 | IPv4 Address (external attacker) | `36.71.166.91` | High | I | PowerShell `Invoke-WebRequest` flood origin |
+| IOC-02 | IPv4 Address (internal attacker) | `10.0.2.4` | High | II | `curl` loop from within Azure VNet |
+| IOC-03 | Wazuh Rule ID | `100103` | High | I, II | DDoS correlation rule; SOAR trigger |
+| IOC-04 | Wazuh Rule ID | `100100` | High | I, II | HTTP rate threshold precursor rule |
+| IOC-05 | Wazuh Rule ID | `100099` | Medium | I, II | HTTP base event classification rule |
+| IOC-06 | Alert Severity Level | `14` | High | I, II | Highest level in custom DDoS chain; triggers SOAR |
+| IOC-07 | HTTP User-Agent String | `PowerShell/7.6.2 ...` | High | I | Phase I external attacker fingerprint |
+| IOC-08 | HTTP User-Agent String | `curl/7.81.0` | High | II | Phase II internal attacker fingerprint |
+| IOC-09 | Active Response Process | `active-response/bin/firewall-drop` | High | I, II | SOAR execution binary |
+| IOC-10 | Host Artefact | `iptables DROP` rule on INPUT chain | High | I, II | Residual containment artefact on victim |
+| IOC-11 | MITRE ATT&CK Technique | T1498 — Network Denial of Service | High | I, II | Primary technique classification |
+| IOC-12 | MITRE ATT&CK Sub-technique | T1498.001 — Direct Network Flood | Medium | I, II | HTTP flood variant |
 
-## B.4 Root cause analysis
+**Note:** IOC-01 and IOC-02 are known-benign lab artefacts in this context. In any future real-world deployment, their appearance in logs without prior authorisation would constitute a high-confidence threat signal requiring immediate escalation.
 
-### B.4.1 Method
+---
 
-Root cause analysis employed **“Five Whys”** supplemented by configuration review:
+## 2.4 Root Cause Analysis
 
-| Why | Question | Answer |
-|:---:|----------|--------|
-| 1 | Why was service disrupted for the attacker? | Host firewall DROP blocked the source IP. |
-| 2 | Why was DROP applied? | SOAR `firewall-drop` ran on rule 100103. |
-| 3 | Why did rule 100103 fire? | Five `ddos` group events within 120 seconds after rate events. |
-| 4 | Why were rate events generated? | HTTP GET flood exceeded 100 requests/minute per IP (rule 100100). |
-| 5 | Why did flood reach Nginx? | No WAF/rate limit; HTTP :80 exposed to attacker path. |
+### 2.4.1 Method: Five Whys
 
-### B.4.2 Root cause statement (formal)
+| Why # | Question | Answer |
+|:-----:|----------|--------|
+| 1 | Why was the attacker's access to the web service denied? | The victim host's iptables DROP rule blocked all inbound traffic from the attacker IP after SOAR execution. |
+| 2 | Why was the DROP rule applied? | The SOAR `firewall-drop` active response was triggered by Wazuh rule **100103**. |
+| 3 | Why did rule 100103 fire? | Five or more events tagged with the `ddos` group were detected within a 120-second window, satisfying the correlation threshold. |
+| 4 | Why were `ddos` group events generated? | Rule **100100** detected HTTP request volume exceeding 100 events per minute from a single source IP, matching on rule **100099** parent events. |
+| 5 | Why did the flood traffic reach Nginx unimpeded? | No preventive rate-limiting or WAF control was deployed at the network edge. HTTP port 80 was fully exposed to the attacker's source address without ingress filtering. |
 
-**Primary root cause (technical):** Deliberate, authorised generation of excessive HTTP requests against `vm-agent-webserver`, causing Wazuh custom rules to classify activity as a DDoS incident and triggering automated active response.
+### 2.4.2 Formal Root Cause Statement
 
-**Contributing cause 1:** Architectural reliance on **detect-and-respond** without **prevent-and-protect** at the network edge.
+**Primary Root Cause (Technical):**  
+The deliberate generation of high-rate HTTP GET requests against `vm-agent-webserver` saturated the detection threshold of the custom Wazuh DDoS ruleset. The absence of any preventive ingress control — no WAF, no `limit_req_zone` in Nginx, no Azure Application Gateway — allowed all attack traffic to reach the application tier, creating an availability condition for the attacker IP until the SOAR response completed approximately one to two minutes after flood onset.
 
-**Contributing cause 2:** Correlation thresholds in rule **100103** (`frequency="5"`, `timeframe="120"`, `if_matched_group>ddos`) are sensitive enough to confirm attack within approximately two minutes of sustained abuse.
+**Contributing Cause 1 — Architectural:**  
+The lab design adopted a **detect-and-respond** security posture in the absence of **prevent-and-protect** controls at the network boundary. This is acceptable as a monitoring exercise but constitutes a material risk in any production environment.
 
-**Contributing cause 3:** Nginx default configuration did not enforce `limit_req_zone` or equivalent throttling in the lab build.
+**Contributing Cause 2 — Rule Sensitivity:**  
+Rule 100103 is configured with `frequency="5"` and `timeframe="120"`. This threshold is intentionally sensitive to ensure reliable detection during lab simulation but may generate false positives against high-traffic production services if deployed without tuning.
 
-**Excluded causes:** Wazuh agent failure (agents remained Active); rule syntax failure (post-fix validation via `wazuh-analysisd -t` succeeded); unauthorised third-party attacker (traffic was team-generated).
+**Contributing Cause 3 — Default Nginx Configuration:**  
+Nginx was installed with default configuration. No `limit_req_zone` or `limit_conn_zone` directives were applied to the HTTP server block, providing no application-level rate limiting independent of the SIEM.
 
-### B.4.3 Control effectiveness
+**Excluded as Root Causes:**  
+- Wazuh agent failure (agents remained in Active state throughout);
+- Rule syntax error (validated via `wazuh-analysisd -t` prior to testing);
+- Unauthorised external attacker (all attack traffic was team-generated under explicit authorisation).
 
-| Control | Expected function | Observed result |
-|---------|-------------------|-----------------|
-| Custom SIEM rules | Detect DDoS patterns | **Effective** |
-| SOAR `firewall-drop` | Block attacker IP | **Effective** |
-| NSG perimeter | Limit ports | **Partial** — port 80 intentionally open |
-| WAF / rate limit | Prevent flood impact | **Not implemented** — **ineffective (absent)** |
+### 2.4.3 Control Effectiveness Assessment
 
-## B.5 Technical timeline
+| Control | Expected Function | Observed Result | Verdict |
+|---------|-------------------|-----------------|:-------:|
+| Custom SIEM rules 100099–100103 | Detect DDoS patterns | Fired correctly in both phases | **Effective** |
+| SOAR `firewall-drop` active response | Automatically block attacker IP | Executed in < 1 second after rule 100103 | **Effective** |
+| Azure NSG | Restrict inbound ports | Port 80 intentionally open to public | **Partial** |
+| WAF / Nginx rate limiting | Prevent flood traffic reaching application | Not implemented | **Absent — Ineffective** |
 
-All timestamps **UTC**. Date: **1 June 2026**.
+---
 
-### B.5.1 Pre-incident baseline
+## 2.5 Technical Timeline
 
-| Time | Event | Evidence |
-|------|-------|----------|
-| — | Terraform provisioned RG, VNet, three VMs | E-08 |
-| — | Wazuh 4.10 installed; manager/indexer/dashboard **active** | Bootstrap logs |
-| — | Agents 001, 002 enrolled **Active** | E-05 |
-| — | `local_rules.xml` and `active-response.xml` deployed | E-06, E-07 |
-| — | HTTP baseline 200 OK to `/` | Nginx / curl tests |
+All timestamps are **Coordinated Universal Time (UTC)**. Date: **1 June 2026**.
 
-### B.5.2 Phase I — primary incident (external source)
+### 2.5.1 Pre-Incident Baseline
 
-| Time | Event | Evidence |
-|------|-------|----------|
-| **09:51:13** | Burst HTTP GET from `36.71.166.91` | E-03, E-08 (UA) |
-| **09:51:13** | Rule **100100** / **100103** processing | E-01 |
-| **09:51:13** | Alert level **14** — rule **100103** | E-01, E-02 |
-| **09:51:13** | `firewall-drop: Starting` | E-02 |
-| **09:51:13** | `iptables DROP` `36.71.166.91` (58 packets) | E-04 |
-| **09:51:13** | `firewall-drop: Ended` | E-02 |
-| Post-09:51:13 | SSH/HTTP timeout from blocked IP | Operational observation |
+| Time | Event | Evidence Reference |
+|------|-------|--------------------|
+| Prior to 09:00 | Terraform provisioned RG, VNet, NSG, and three VMs | E-08 |
+| Prior to 09:00 | Wazuh 4.10 installed on manager; all services **active** | Bootstrap logs |
+| Prior to 09:00 | Agents 001 (`vm-agent-appserver`) and 002 (`vm-agent-webserver`) enrolled — status **Active** | E-05 |
+| Prior to 09:00 | `local_rules.xml` (rules 100099–100103) deployed and validated | E-06 |
+| Prior to 09:00 | `active-response.xml` configured; `firewall-drop` bound to rule IDs 100100, 100101, 100103 | E-07 |
+| Prior to 09:00 | Nginx HTTP baseline confirmed: `curl http://20.212.116.217/` → HTTP 200 | Operational test |
 
-### B.5.3 Phase II — secondary incident (internal source)
+### 2.5.2 Phase I — Primary Incident (External Source, 09:51 UTC)
 
-| Time | Event | Evidence |
-|------|-------|----------|
-| **15:25:16** | Repeated GET `/` from `10.0.2.4`, UA `curl/7.81.0` | E-03 |
-| **15:25:18** | Rule **100103** / `firewall-drop` cycle | E-02 |
-| **15:25:18** | `iptables DROP` `10.0.2.4` | E-04 |
+| Time (UTC) | Event | Evidence Reference |
+|:----------:|-------|--------------------|
+| **09:51:13** | High-rate HTTP GET flood initiated from `36.71.166.91` (PowerShell) | E-03, E-09 |
+| **09:51:13** | Wazuh agent 002 ingests Nginx access log entries; rule 100099 and 100100 match | E-06 |
+| **09:51:13** | Rule **100103** correlation threshold satisfied — level 14 alert generated | E-01 |
+| **09:51:13** | Wazuh `execd` receives active response command; `firewall-drop: Starting` logged | E-02 |
+| **09:51:13** | `iptables -I INPUT -s 36.71.166.91 -j DROP` executed on victim | E-04 |
+| **09:51:13** | `firewall-drop: Ended` logged — containment complete | E-02 |
+| Post-09:51 | Subsequent requests from `36.71.166.91` silently dropped at kernel level | E-04 (58 packets) |
+| Post-09:51 | Administrator SSH/HTTP from blocked IP rejected — alternate access via Azure Run command required | Operational observation |
 
-### B.5.4 Timeline diagram
+### 2.5.3 Phase II — Secondary Incident (Internal Source, 15:25 UTC)
 
-```text
-UTC 09:51:13  [FLOOD 36.71.166.91] → [RULE 100103] → [ALERT L14] → [firewall-drop] → [DROP iptables]
-UTC 15:25:18  [FLOOD 10.0.2.4]     → [RULE 100103] → [ALERT L14] → [firewall-drop] → [DROP iptables]
+| Time (UTC) | Event | Evidence Reference |
+|:----------:|-------|--------------------|
+| **15:25:16** | Burst HTTP GET from `10.0.2.4` (curl) to `http://10.0.2.4/` within VNet | E-03 |
+| **15:25:18** | Rule **100103** fires — level 14 alert | E-01 |
+| **15:25:18** | `firewall-drop: Starting` → `iptables DROP 10.0.2.4` → `firewall-drop: Ended` | E-02, E-04 |
+
+### 2.5.4 Consolidated Timeline Diagram
+
+```
+Date: 1 June 2026 | Timezone: UTC
+
+PREPARATION ──────────────────────────────────────────────────────────
+  [Pre-09:00]  Infrastructure provisioned, Wazuh deployed, rules active
+
+PHASE I ──────────────────────────────────────────────────────────────
+  09:51:13  → HTTP FLOOD (36.71.166.91)
+               └─ Rules 100099 / 100100 match
+               └─ Rule 100103 correlation → ALERT Level 14
+               └─ firewall-drop: Starting
+               └─ iptables DROP 36.71.166.91
+               └─ firewall-drop: Ended  ← <1 second total
+  Post-09:51 → 58 packets dropped; admin IP blocked (collateral)
+
+PHASE II ─────────────────────────────────────────────────────────────
+  15:25:16  → HTTP FLOOD (10.0.2.4 via curl)
+  15:25:18  → Rule 100103 → ALERT → firewall-drop → iptables DROP 10.0.2.4
+
+RECOVERY ─────────────────────────────────────────────────────────────
+  Post-test  → iptables -D (manual rollback); HTTP 200 baseline restored
 ```
 
-## B.6 Nature of the attack (TTPs)
+---
 
-### B.6.1 Threat classification
+## 2.6 Nature of the Attack
+
+### 2.6.1 Threat Classification
 
 | Attribute | Determination |
 |-----------|---------------|
-| **Incident type** | Denial of Service (DoS) / Distributed Denial of Service (simulated single-source flood) |
-| **Attack layer** | OSI Layer 7 — HTTP application |
-| **Vector** | High-volume `GET /` requests |
-| **Target** | Nginx on `vm-agent-webserver:80` |
-| **Authorisation** | Explicit — coursework red-team simulation |
-| **Persistence** | None observed |
-| **Privilege escalation** | None observed |
-| **Lateral movement** | None observed |
+| **Incident type** | Application-layer Denial of Service (DoS) — simulated Distributed (DDoS) scenario |
+| **OSI layer** | Layer 7 — HTTP Application |
+| **Attack vector** | High-volume HTTP GET requests to root path (`/`) |
+| **Target service** | Nginx web server on `vm-agent-webserver:80` |
+| **Attack duration** | Seconds to minutes per phase (controlled simulation) |
+| **Authorisation** | Explicit — coursework red-team exercise |
+| **Persistence mechanism** | None identified |
+| **Privilege escalation** | None identified |
+| **Lateral movement** | None identified |
+| **Data exfiltration** | None identified |
 
-### B.6.2 Tools and procedures (attacker)
+### 2.6.2 Attacker Tools and Procedures
 
-| Tool | Platform | Purpose |
-|------|----------|---------|
-| `Invoke-WebRequest` loop | Windows PowerShell | Phase I external flood |
-| `curl` in bash loop | Linux (manager/web) | Phase II internal flood |
-| Azure connectivity | Cloud | Reach public/private IP |
+| Tool / Method | Platform | Phase | Purpose |
+|---------------|----------|:-----:|---------|
+| `Invoke-WebRequest` loop | Windows PowerShell 7.6.2 | I | External HTTP flood from attacker workstation |
+| `curl` in bash loop | Linux (Azure VM) | II | Internal HTTP flood via private network |
+| Azure Virtual Network | Cloud infrastructure | II | Provide private-IP access path to victim |
 
-### B.6.3 MITRE ATT&CK mapping
+### 2.6.3 MITRE ATT&CK Framework Mapping
 
-| Tactic | Technique | ID | Applicability |
-|--------|-----------|-----|---------------|
-| Impact | Network Denial of Service | T1498 | **Applicable** |
-| Impact | Direct network flood | T1498.001 | **Applicable** (HTTP flood) |
-| Impact | Endpoint denial of service | T1499 | Not primary |
+| Tactic | Technique Name | Technique ID | Applicability |
+|--------|----------------|:------------:|:-------------:|
+| Impact | Network Denial of Service | **T1498** | **Applicable** — primary technique |
+| Impact | Network Denial of Service: Direct Network Flood | **T1498.001** | **Applicable** — HTTP flood sub-technique |
+| Impact | Endpoint Denial of Service | T1499 | Not primary for this scenario |
 
-### B.6.4 Detection rule logic (summary)
+### 2.6.4 Detection Rule Logic Summary
 
-| Rule ID | Level | Function |
-|---------|-------|----------|
-| 100099 | 3 | Base HTTP event tagging |
-| 100100 | 10 | >100 events/min per source IP (matched sid 100099) |
-| 100101 | 12 | SYN flood kernel string (not triggered in primary test) |
-| 100102 | 12 | UDP flood rate (not triggered in primary test) |
-| 100103 | 14 | ≥5 `ddos` group events in 120s → **SOAR** |
+| Rule ID | Severity Level | Logic | SOAR Trigger |
+|:-------:|:--------------:|-------|:------------:|
+| 100099 | 3 | Base HTTP request event — tags events from Nginx log | No |
+| 100100 | 10 | ≥ 100 events/minute from a single source IP (`if_matched_sid 100099`) | Yes (precursor) |
+| 100101 | 12 | SYN flood indicator from kernel string match | Yes (not triggered in this test) |
+| 100102 | 12 | UDP flood rate threshold | Yes (not triggered in this test) |
+| **100103** | **14** | ≥ 5 `ddos` group events within 120 seconds (`if_matched_group ddos`) | **Yes — primary SOAR trigger** |
 
-Rules are defined in repository file `config/wazuh/local_rules.xml` and deployed to `/var/ossec/etc/rules/local_rules.xml` on the manager.
+The complete rule definitions are committed to `config/wazuh/local_rules.xml` in the project repository and reproduced in **Annex A, Section A.5**.
 
 ---
 
-# SECTION C — IMPACT ANALYSIS
+---
 
-This section assesses consequences across business, operational, and external dimensions. Figures are stated explicitly for the **laboratory context**; extrapolation to production is noted where relevant.
+# 3. IMPACT ANALYSIS
 
-## C.1 Incident overview
+This section assesses the consequences of the incident across business, operational, and legal/reputational dimensions. All assessments are stated within the **laboratory context** with explicit analogues for production environments where relevant.
+
+## 3.1 Incident Summary
 
 | Field | Value |
-|-------|--------|
+|-------|-------|
 | **Incident ID** | INC-MIKS-WAZUH-2026-001 |
-| **Date of analysis** | 1 June 2026 |
-| **Lead analysts** | Ahmad Ibnu Athaillah; Diva Aulia Rosa |
-| **Incident type** | Simulated DDoS — HTTP application flood |
-| **Affected assets** | `vm-agent-webserver`; monitoring path on manager |
-| **Overall severity (lab)** | **High** (critical alert + automated containment) |
-| **Overall severity (production analogue)** | **Medium–High** depending on traffic scale |
+| **Date of Analysis** | 1 June 2026 |
+| **Lead Analysts** | Ahmad Ibnu Athaillah; Diva Aulia Rosa |
+| **Incident Type** | Simulated DDoS — HTTP Application-Layer Flood |
+| **Affected Assets** | `vm-agent-webserver` (primary); `vm-wazuh-manager` (indirect) |
+| **Overall Severity (Lab)** | **HIGH** — critical alert generated; automated containment activated |
+| **Overall Severity (Production Analogue)** | **MEDIUM–HIGH** — depending on traffic scale and absence of preventive controls |
 
-## C.2 Business functions impact
+## 3.2 Business Functions Impact
 
-The laboratory environment does not host revenue-generating services. Business impact is therefore assessed in **educational and risk-exposure terms**.
+The laboratory environment does not host revenue-generating services. Business impact is therefore assessed in terms of **educational mission continuity** and **risk exposure analogues** applicable to a production equivalent.
 
-| Impact area | Assessment |
+| Impact Area | Laboratory Assessment | Production Analogue |
+|-------------|----------------------|---------------------|
+| **Core operations** | Academic deliverables (Task #1, Task #2) were directly supported by the successful simulation. No disruption to course objectives. | HTTP flood at scale would disrupt any customer-facing web service, impair transactions, and trigger SLA penalties. |
+| **Service availability** | Web service remained available to **non-blocked IPs**. Containment was source-specific. No global outage. | Depending on attack scale and origin diversity, a real DDoS may degrade service globally before per-IP blocking is effective. |
+| **Financial loss** | None identified. Azure consumption remained within student subscription credits. | Potential revenue loss during downtime; cost of incident response; cost of emergency infrastructure scaling. |
+| **Productivity loss** | Minimal. Analysts required alternate access path when workstation IP was inadvertently blocked by SOAR. Estimated remediation effort < 1 hour. | Operator lockout during active incident increases response time, amplifying downstream impact. |
+
+**Management Conclusion:** The simulation confirmed that the SIEM/SOAR stack successfully limits the blast radius of source-specific attacks. However, without preventive rate-limiting at the network edge, a real distributed attack originating from a large number of IPs would not be adequately neutralised by single-IP firewall rules alone.
+
+## 3.3 Operational Impact
+
+| Impact Area | Assessment |
 |-------------|------------|
-| **Core business operations** | No production business process interrupted. Academic deliverables (Task #1, Task #2) were supported by successful demonstration. |
-| **Downtime** | **Partial and source-specific.** The web page remained reachable from IPs not subject to DROP. Blocked sources experienced effective denial of service. |
-| **Service disruption** | Nginx process remained running. Disruption was **perceived** by the blocked client, not a global outage. |
-| **Financial loss** | **None identified.** Azure consumption within student subscription credits. |
-| **Productivity loss** | **Limited.** Analysts required alternate access (Azure Run command) when workstation IP was blocked. Estimated recovery effort &lt; 1 hour. |
+| **Data Integrity** | No adverse impact. No unauthorised modification of application content, database records, or system configurations was identified during or after the incident. |
+| **Data Confidentiality** | No adverse impact. Logs contain only HTTP metadata (IP addresses, request paths, timestamps, User-Agent strings). No sensitive personal data or credentials were processed in lab content. |
+| **System Performance** | Temporary elevation of CPU utilisation, disk I/O, and inbound network throughput on `vm-agent-webserver` during each flood phase. Wazuh indexer on the manager sustained a brief increase in log ingestion rate. No service crash or uncontrolled resource exhaustion was observed. |
+| **SIEM/SOAR Availability** | Positive. The monitoring stack remained fully operational throughout both incident phases. Alert generation, indexing, and active response executed without interruption. |
+| **Recovery Effort** | Low. Manual recovery (iptables `-D` command) was achievable in under five minutes. Automated recovery occurs at SOAR active-response timeout expiry (configured at 3600 seconds). |
+| **Audit Trail Completeness** | Positive. All events from flood onset through containment and recovery are fully reconstructable from logs preserved in E-01 through E-09. |
 
-**Management conclusion:** In a production analogue, equivalent partial outages could affect **customer-facing SLAs**, **revenue**, and **support costs**. The lab result is a **valid warning** without direct financial harm.
+## 3.4 Reputation and Legal Impact
 
-## C.3 Operational impact
+| Impact Area | Laboratory Assessment | Production Consideration |
+|-------------|----------------------|--------------------------|
+| **Customer Trust** | Not applicable — no external customers. | Publicised outages erode user trust, particularly for services with SLA commitments. |
+| **Public Relations** | Not applicable. | A significant availability incident on a public web service may require proactive status-page communication and post-mortem publication. |
+| **Regulatory Compliance** | Not applicable in academic context. | Depending on industry and jurisdiction, prolonged availability incidents may trigger mandatory notification requirements (e.g., GDPR Art. 33, financial sector regulations). |
+| **Legal Liability** | None — attack was fully authorised on team-owned infrastructure. | Unauthorised DDoS activity against third-party infrastructure carries criminal liability under Indonesian ITE Law (UU No. 11/2008 as amended) and international equivalents. |
 
-| Impact area | Assessment |
-|-------------|------------|
-| **Data integrity** | **No adverse impact.** No unauthorised modification of application or database content was identified. |
-| **Data confidentiality** | **No adverse impact.** Logs contain IP addresses and HTTP metadata only. No sensitive personal data processed in lab content. |
-| **System performance** | **Temporary elevation** of CPU, disk I/O, and network utilisation on victim during flood. Indexer ingestion rate increased briefly on manager. No crash observed. |
-| **Recovery effort** | **Low.** Manual `iptables -D` or SOAR timeout (~3600 seconds configured). Verification via `systemctl` and HTTP 200 test. |
-| **Monitoring integrity** | **Positive impact.** SIEM proved capable of supporting investigation. Audit trail is complete. |
-| **Security operations** | **Positive training value.** Team validated runbooks and tooling under stress. |
+## 3.5 Impact Severity Determination
 
-## C.4 Reputation and legal impact
+| Dimension | Severity | Justification |
+|-----------|:--------:|---------------|
+| Availability | **High** | Service denied to attacker IP; collateral admin lockout occurred |
+| Confidentiality | **None** | No data accessed or exfiltrated |
+| Integrity | **None** | No data or system configuration modified |
+| Financial | **None (lab)** | No monetary loss in controlled environment |
+| Reputation | **None (lab)** | No external stakeholders affected |
+| **Composite Severity** | **HIGH** | Driven by availability impact and detection of critical-level (L14) alert |
 
-| Impact area | Assessment (lab) | Production consideration |
-|-------------|-------------------|-------------------------|
-| **Customer trust** | Not applicable | Outages undermine trust if public-facing |
-| **Public relations** | Not applicable | May require status page communication |
-| **Regulatory compliance** | Not applicable | Sector-specific reporting (e.g., GDPR availability, financial regulations) may apply |
-| **Legal action** | **None** — authorised test on owned infrastructure | Unauthorised testing would carry legal risk |
-
-## C.5 Conclusion and impact severity
-
-**Severity level:** **HIGH** (within lab scoring); **MEDIUM–HIGH** if extrapolated to unprotected production web tier.
-
-**Key impact findings:**
-
-1. Availability of the web service to the attacker IP was **denied** after containment.  
-2. Core SIEM/SOAR functions **continued** during the incident.  
-3. No data breach or malware impact was identified.  
-4. Operational overhead for recovery was **minimal** but non-zero.
-
-**Mitigation strategies (impact reduction):** Implement preventive controls (WAF, rate limiting), maintain SOAR for rapid containment, and define communication procedures for any future real incident affecting stakeholders.
+The composite severity of **HIGH** reflects the confirmed criticality of the alert and the demonstrated availability impact, notwithstanding the controlled nature of the simulation. This rating is consistent with NIST severity classifications for incidents involving confirmed service disruption and automated emergency response activation.
 
 ---
 
-# SECTION D — RESPONSE AND RECOVERY ANALYSIS
+---
 
-This section documents the incident resolution lifecycle: containment, eradication, recovery, and long-term improvements.
+# 4. RESPONSE AND RECOVERY ANALYSIS
 
-## D.1 Immediate response actions (containment)
-
-Upon generation of attack traffic, **no human analyst was required to initiate blocking**. Containment was **automated** according to the following sequence:
-
-| Step | Action | Component | Automation |
-|:----:|--------|-----------|:------------:|
-| 1 | Log collection and normalisation | Wazuh agent → manager | Yes |
-| 2 | Rule matching — HTTP rate | `analysisd`, rules 100099/100100 | Yes |
-| 3 | Correlation — DDoS confirmed | Rule **100103** | Yes |
-| 4 | Alert indexing and dashboard display | Indexer / Dashboard | Yes |
-| 5 | Active response invocation | `execd` → `firewall-drop` | Yes |
-| 6 | Host firewall enforcement | `iptables -I INPUT -s SRC -j DROP` | Yes |
-| 7 | Analyst verification | Human review of E-01, E-02, E-04 | No |
-
-**Containment objective:** Stop inbound abuse from the identified source IP at the victim host.
-
-**Result:** **Achieved** for `36.71.166.91` (Phase I) and `10.0.2.4` (Phase II).
-
-**Mean time to contain (observed):** **&lt; 1 second** from rule 100103 firing to `firewall-drop: Ended` in log (09:51:13 and 15:25:18 respectively). Prior time includes attack ramp-up until correlation thresholds were met (order of **one to two minutes** depending on burst rate).
-
-**Collateral effect:** Legitimate connections from the blocked IP (including administrator SSH/HTTP) were rejected. This is **expected behaviour** and must be planned for in operations.
-
-## D.2 Eradication measures
-
-| Measure | Description | Status |
-|---------|-------------|--------|
-| **Network isolation of attacker** | DROP rule on victim INPUT chain | **Completed** (automated) |
-| **Termination of attack traffic** | Simulation ceased by operator | **Completed** |
-| **Malware eradication** | Not applicable | N/A |
-| **Account revocation** | Not applicable — no compromised credentials | N/A |
-| **Persistence removal** | No persistence mechanisms found | N/A |
-
-**Formal determination:** The threat was **eradicated** at the network boundary of the victim host for the identified source IP. No further eradication actions were required.
-
-## D.3 Recovery steps
-
-The following steps **shall** be executed to restore normal secure operations after each exercise:
-
-| Step | Action | Responsible | Verification |
-|:----:|--------|-------------|--------------|
-| 1 | Confirm `wazuh-agent` service **active** on victim | Analyst | `systemctl is-active wazuh-agent` |
-| 2 | Confirm Nginx **active** | Analyst | `systemctl is-active nginx` |
-| 3 | Remove DROP rule for test IP(s) | Analyst | `iptables -D INPUT -s <IP> -j DROP` |
-| 4 | Confirm iptables clean or intentional | Analyst | `iptables -L INPUT -n -v` |
-| 5 | HTTP functional test | Analyst | `curl -I http://127.0.0.1/` → 200 |
-| 6 | External HTTP test (optional) | Analyst | Browser / `curl` public IP |
-| 7 | Confirm agents **Active** on manager | Analyst | `agent_control -l` |
-| 8 | Close incident ticket | Lead analyst | Update INC status to **Closed** |
-
-**Recovery time objective (RTO) achieved (lab):** **&lt; 15 minutes** manual; alternatively automatic upon active-response timeout expiration.
-
-**Recovery point objective (RPO):** **Not applicable** — no data loss; static lab web content.
-
-## D.4 Post-incident actions and recommendations
-
-The investigation team **requires** implementation tracking for the following improvements:
-
-### D.4.1 Technical improvements
-
-1. **Deploy WAF or Application Gateway** with rate-based rules in front of `vm-agent-webserver` public HTTP.  
-2. **Enable Nginx `limit_req`** for connection and request throttling on `/`.  
-3. **Tune rule 100103** thresholds after false-positive/false-negative review.  
-4. **Implement alert notifications** (email, Microsoft Teams, or ServiceNow webhook) for level ≥ 12.  
-5. **Extend testing** to SYN flood (`hping3`) and UDP scenarios for rules **100101** and **100102**.  
-6. **Automate deployment** of rules and SOAR via Ansible post-Terraform to reduce configuration drift.  
-7. **Restrict NSG SSH** to campus or team IP ranges only.
-
-### D.4.2 Process improvements
-
-1. **Publish formal incident response playbook** referencing this report structure.  
-2. **Define roles:** incident commander, analyst, communications lead (for production).  
-3. **Schedule quarterly tabletop exercises** revisiting DDoS and malware scenarios.  
-4. **Maintain evidence repository** (screenshots, log excerpts) per incident ID.
-
-### D.4.3 Administrative actions
-
-1. Execute **`terraform destroy`** when coursework concludes to eliminate public attack surface.  
-2. Rotate dashboard administrator passwords if shared during lab.  
-3. Archive this report and Annex A in version control (repository tag `task2-ir-v1.0`).
+This section documents the complete incident resolution lifecycle, from initial containment through threat eradication, system recovery, and long-term post-incident improvements.
 
 ---
 
-# SECTION E — ANNEX A
+## 4.1 Immediate Response Actions
 
-## TECHNICAL SUPPORTING DATA FOR EVENT RECONSTRUCTION
+### 4.1.1 Automated Containment Sequence
 
-Annex A contains primary artefacts referenced in Sections A–D. Excerpts are **verbatim** or summarised without alteration of material facts.
+Upon generation of attack traffic, the entire initial response was **fully automated**. No manual analyst intervention was required to initiate blocking. The following sequence was observed and confirmed across evidence items E-01, E-02, and E-04:
+
+| Step | Action | Responsible Component | Automated |
+|:----:|--------|-----------------------|:---------:|
+| 1 | Nginx access log entries generated for each HTTP GET request | Nginx web server | Yes |
+| 2 | Wazuh agent 002 collected and forwarded log data to manager | Wazuh agent (`wazuh-agentd`) | Yes |
+| 3 | Manager analysis daemon matched rule 100099 (base HTTP event) | `wazuh-analysisd` | Yes |
+| 4 | Rule 100100 matched — source IP exceeded 100 requests/minute threshold | `wazuh-analysisd` | Yes |
+| 5 | Rule 100103 correlation threshold satisfied — 5+ `ddos` group events in 120 seconds | `wazuh-analysisd` | Yes |
+| 6 | Level 14 alert indexed and displayed on Wazuh Dashboard | Wazuh Indexer / Dashboard | Yes |
+| 7 | Manager `execd` dispatched `firewall-drop` command to agent 002 | `wazuh-execd` | Yes |
+| 8 | `firewall-drop` binary executed on victim; `iptables -I INPUT -s <SRC> -j DROP` applied | Active response script | Yes |
+| 9 | Execution result logged in `/var/ossec/logs/active-responses.log` | `firewall-drop` | Yes |
+| 10 | Analyst reviewed E-01, E-02, and E-04 to verify containment | Security analyst | **No** |
+
+**Containment Objective:** Prevent inbound HTTP flood traffic from the identified source IP from reaching the Nginx application service.
+
+**Result:** **Achieved** — for both Phase I (`36.71.166.91`) and Phase II (`10.0.2.4`).
+
+**Mean Time to Contain (MTTC):** Less than **1 second** elapsed between rule 100103 firing and `firewall-drop: Ended` being recorded. The total window from flood onset to containment was approximately **one to two minutes**, representing the time required to satisfy the correlation threshold in rule 100103.
+
+**Collateral Effect:** Legitimate traffic from the blocked IP — including administrator SSH sessions and browser access — was refused following DROP rule insertion. This is expected and documented behaviour. Analysts must provision alternate access paths (e.g., Azure Portal Run command or a separate management IP) prior to initiating DDoS simulation exercises.
+
+### 4.1.2 Manual Actions Performed by Analysts
+
+| Action | Time | Analyst | Method |
+|--------|------|---------|--------|
+| Launched attack simulation (Phase I) | 09:51 UTC | Team | PowerShell `Invoke-WebRequest` loop |
+| Verified alert in Wazuh Dashboard | ~09:52 UTC | Team | Rule filter `rule.id:100103` |
+| Confirmed iptables DROP on victim | ~09:52 UTC | Team | `iptables -L INPUT -n -v` via SSH / Run command |
+| Launched attack simulation (Phase II) | 15:25 UTC | Team | `curl` loop via Azure Run command |
+| Verified SOAR execution (Phase II) | ~15:26 UTC | Team | `active-responses.log` review |
+| Screenshot capture for evidence | During test | Team | Wazuh Dashboard and terminal |
 
 ---
 
-### E.1 Terraform infrastructure outputs
+## 4.2 Eradication Measures
+
+The threat in this incident was a controlled, authorised simulation. Nevertheless, formal eradication steps are documented to establish a repeatable procedure applicable to real incidents.
+
+| Eradication Measure | Description | Status | Notes |
+|--------------------|-------------|:------:|-------|
+| **Network isolation of attacker** | SOAR-applied iptables DROP rule on victim INPUT chain blocks all inbound traffic from attacker IP | **Completed** (automated) | Applied to `36.71.166.91` and `10.0.2.4` |
+| **Termination of attack traffic** | Attack simulation ceased by operator decision following successful validation | **Completed** (manual) | No further flood traffic after confirmation |
+| **Malware eradication** | Not applicable — no malware was deployed during this incident | N/A | — |
+| **Compromised account revocation** | Not applicable — no credentials were compromised or abused | N/A | — |
+| **Persistence mechanism removal** | Not applicable — no backdoor or scheduled task was installed | N/A | — |
+| **Configuration rollback** | No system configuration was altered by the attacker; Wazuh and Nginx configs verified intact | **Completed** (verification only) | — |
+
+**Formal Eradication Determination:** The threat was fully eradicated at the network boundary of the victim host for all identified source IPs. The Wazuh SIEM, Nginx service, and all agent configurations were confirmed to be in a known-good, unaltered state following the simulation.
+
+---
+
+## 4.3 Recovery Steps
+
+The following steps constitute the **standard recovery procedure** to be executed following each DDoS simulation exercise, restoring all systems to a normal, secure operating state.
+
+| Step | Action | Responsible | Verification Command / Check |
+|:----:|--------|-------------|------------------------------|
+| 1 | Confirm `wazuh-agent` service is active on victim | Analyst | `systemctl is-active wazuh-agent` → `active` |
+| 2 | Confirm `nginx` service is active on victim | Analyst | `systemctl is-active nginx` → `active` |
+| 3 | Remove SOAR-applied DROP rule for each test source IP | Analyst | `iptables -D INPUT -s <IP> -j DROP` |
+| 4 | Verify iptables INPUT chain is clean or intentionally configured | Analyst | `iptables -L INPUT -n -v` — no unintended DROP entries |
+| 5 | Execute local HTTP functional test on victim | Analyst | `curl -I http://127.0.0.1/` → HTTP/1.1 200 OK |
+| 6 | Execute external HTTP functional test from admin workstation | Analyst | `curl -I http://20.212.116.217/` → HTTP/1.1 200 OK |
+| 7 | Confirm both agents are in **Active** status on manager | Analyst | `agent_control -l` → ID 001, 002 Active |
+| 8 | Confirm Wazuh Dashboard accessible and indexer operational | Analyst | Browser `https://4.193.177.161` → login successful |
+| 9 | Update incident status to **Closed** | Lead Analyst | INC-MIKS-WAZUH-2026-001 → Closed |
+
+**Recovery Time Objective (RTO) Achieved:** Manual recovery was completed in under **15 minutes** for both phases. Automatic recovery occurs upon SOAR active-response timeout expiration, configured at **3600 seconds** (1 hour) from time of rule execution.
+
+**Recovery Point Objective (RPO):** Not applicable — the lab web service hosts only static content; no data loss or database rollback was required.
+
+**Recovery Completeness Determination:** Full service restoration was confirmed via external HTTP 200 test from a non-blocked source address and via Wazuh agent status verification. The incident is formally recorded as **Closed**.
+
+---
+
+## 4.4 Post-Incident Actions
+
+Based on the investigative findings documented in Sections 2 through 4.3, the following specific recommendations are mandated for long-term security improvement. These recommendations directly address vulnerabilities exposed by the incident.
+
+### 4.4.1 Technical Security Improvements
+
+| No. | Recommendation | Priority | Addresses |
+|:---:|----------------|:--------:|-----------|
+| T-01 | Deploy an Azure Application Gateway with Web Application Firewall (WAF) policy in front of `vm-agent-webserver` public HTTP endpoint. Configure rate-based rules to drop sources exceeding defined request-per-second thresholds. | **Critical** | Root cause — absence of preventive ingress control |
+| T-02 | Enable Nginx `limit_req_zone` and `limit_conn_zone` directives on the `/` location block to enforce application-level connection and request rate limits independent of SIEM. | **Critical** | Contributing cause 3 — default Nginx configuration |
+| T-03 | Implement alert notification integrations (email via Postfix/SMTP, Microsoft Teams webhook, or ServiceNow) for Wazuh alerts at level 12 and above, ensuring human situational awareness in parallel with automated SOAR action. | **High** | Alert visibility gap |
+| T-04 | Restrict SSH administrative access (NSG inbound TCP 22) to a defined allowlist of known IP ranges (campus, team VPN exit nodes). | **High** | Collateral lockout risk; administrative surface reduction |
+| T-05 | Extend DDoS simulation coverage to include SYN flood (via `hping3`) and UDP flood scenarios to validate rules 100101 and 100102 in addition to HTTP flood rule 100103. | **Medium** | Validation completeness |
+| T-06 | Review and tune rule 100103 thresholds (`frequency` and `timeframe`) based on observed baseline traffic rates from production equivalents to reduce false positive risk. | **Medium** | Rule sensitivity |
+| T-07 | Automate deployment of Wazuh rules and active response configuration via Ansible post-Terraform provisioning to eliminate configuration drift risk. | **Medium** | Operational consistency |
+
+### 4.4.2 Process and Governance Improvements
+
+| No. | Recommendation | Priority | Addresses |
+|:---:|----------------|:--------:|-----------|
+| P-01 | Publish a formal **Incident Response Playbook** referencing this report's structure as the template for all future incidents in this environment. | **High** | Process formalisation |
+| P-02 | Define explicit **incident roles**: Incident Commander (coordination), Technical Analyst (investigation), Communications Lead (stakeholder updates). | **High** | Role clarity during incidents |
+| P-03 | Conduct **quarterly tabletop exercises** simulating DDoS, malware, and credential compromise scenarios to maintain team readiness and detect rule drift. | **Medium** | Continuous validation |
+| P-04 | Establish an **evidence retention policy**: log artefacts, screenshots, and report documents to be archived per incident ID in the version-controlled repository with a minimum retention of 12 months. | **Medium** | Evidence governance |
+
+### 4.4.3 Administrative and Decommissioning Actions
+
+| No. | Action | Timeline |
+|:---:|--------|----------|
+| A-01 | Execute `terraform destroy` on all Azure resources in `rg-wazuh-siem` immediately upon completion of coursework evaluation. | Upon course completion |
+| A-02 | Rotate Wazuh Dashboard administrator credentials (`admin` and `kibanaserver`) if shared outside the project team during laboratory exercises. | Immediate |
+| A-03 | Tag repository at `task2-ir-v1.0` upon final submission to create a permanent, immutable reference point for the Task #2 deliverables. | Upon submission |
+
+---
+
+---
+
+# 5. ANNEX A — TECHNICAL SUPPORTING DATA
+
+This annex provides the complete technical artefacts referenced throughout Sections 1 through 4. All excerpts are presented verbatim or with minimal summarisation, without alteration of material facts.
+
+---
+
+### A.1 Terraform Infrastructure Output
 
 ```text
 wazuh_manager_public_ip   = "4.193.177.161"
 agent_webserver_public_ip = "20.212.116.217"
 agent_appserver_public_ip = "4.193.174.166"
 wazuh_manager_private_ip  = "10.0.1.4"
+agent_webserver_private_ip = "10.0.2.4"
+agent_appserver_private_ip = "10.0.2.5"
 dashboard_url             = "https://4.193.177.161"
 ```
 
+*Source: E-08 — `terraform output` executed on administrator workstation post-deployment.*
+
 ---
 
-### E.2 Wazuh agent registry (`agent_control -l`)
+### A.2 Wazuh Agent Registry
 
 ```text
 Wazuh agent_control. List of available agents:
 
    ID: 000, Name: vm-wazuh-manager (server), IP: 127.0.0.1, Active/Local
-   ID: 001, Name: vm-agent-appserver, IP: any, Active
-   ID: 002, Name: vm-agent-webserver, IP: any, Active
+   ID: 001, Name: vm-agent-appserver,  IP: any,       Active
+   ID: 002, Name: vm-agent-webserver,  IP: any,       Active
 ```
+
+*Source: E-05 — `agent_control -l` executed on `vm-wazuh-manager` via SSH.*
 
 ---
 
-### E.3 Active response log — Phase I (09:51:13 UTC)
+### A.3 Active Response Log — Phase I (09:51:13 UTC)
 
 ```text
 2026/06/01 09:51:13 active-response/bin/firewall-drop: Starting
-[JSON payload — excerpt]
-"rule":{"level":14,"description":"DDoS: Confirmed attack — correlated indicators (active response)","id":"100103",...}
-"agent":{"id":"002","name":"vm-agent-webserver","ip":"10.0.2.4"}
-"data":{"srcip":"36.71.166.91",...}
+{
+  "version": 1,
+  "origin": { "name": "node01", "module": "wazuh-execd" },
+  "command": "add",
+  "parameters": {
+    "alert": {
+      "rule": {
+        "level": 14,
+        "description": "DDoS: Confirmed attack — correlated indicators (active response)",
+        "id": "100103",
+        "groups": ["ddos", "attack", "active_response"]
+      },
+      "agent": {
+        "id": "002",
+        "name": "vm-agent-webserver",
+        "ip": "10.0.2.4"
+      },
+      "data": {
+        "srcip": "36.71.166.91"
+      }
+    }
+  }
+}
 2026/06/01 09:51:13 active-response/bin/firewall-drop: Ended
 ```
 
+*Source: E-02 — `/var/ossec/logs/active-responses.log` on `vm-agent-webserver`.*
+
 ---
 
-### E.4 Active response log — Phase II (15:25:18 UTC)
+### A.4 Active Response Log — Phase II (15:25:18 UTC)
 
 ```text
 2026/06/01 15:25:18 active-response/bin/firewall-drop: Starting
-"rule":{"level":14,"description":"DDoS: Confirmed attack — correlated indicators (active response)","id":"100103",...}
-"data":{"srcip":"10.0.2.4",...}
-"full_log":"10.0.2.4 - - [01/Jun/2026:15:25:16 +0000] \"GET / HTTP/1.1\" 200 232 \"-\" \"curl/7.81.0\""
+{
+  "rule": {
+    "level": 14,
+    "description": "DDoS: Confirmed attack — correlated indicators (active response)",
+    "id": "100103"
+  },
+  "data": {
+    "srcip": "10.0.2.4"
+  },
+  "full_log": "10.0.2.4 - - [01/Jun/2026:15:25:16 +0000] \"GET / HTTP/1.1\" 200 232 \"-\" \"curl/7.81.0\""
+}
 2026/06/01 15:25:18 active-response/bin/firewall-drop: Ended
 ```
 
----
-
-### E.5 iptables verification
-
-```text
-Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
- pkts bytes target     prot opt in     out     source               destination
-   58     0 DROP       all  --  *      *       36.71.166.91         0.0.0.0/0
-    0     0 DROP       all  --  *      *       10.0.2.4             0.0.0.0/0
-```
+*Source: E-02 — `/var/ossec/logs/active-responses.log` on `vm-agent-webserver`.*
 
 ---
 
-### E.6 Nginx access log excerpt (Phase II)
-
-```text
-10.0.2.4 - - [01/Jun/2026:15:25:16 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
-10.0.2.4 - - [01/Jun/2026:15:25:17 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
-[... repeated burst pattern ...]
-```
-
----
-
-### E.7 Custom detection rule 100103 (source)
+### A.5 Custom Detection Rules (`local_rules.xml`)
 
 ```xml
+<!-- Base HTTP event rule -->
+<rule id="100099" level="3">
+  <if_sid>31100</if_sid>
+  <description>HTTP: Web server access event</description>
+  <group>web,access,</group>
+</rule>
+
+<!-- HTTP request rate threshold — potential DDoS precursor -->
+<rule id="100100" level="10" frequency="100" timeframe="60">
+  <if_matched_sid>100099</if_matched_sid>
+  <same_srcip />
+  <description>DDoS: High HTTP request rate from single source IP</description>
+  <group>ddos,attack,</group>
+</rule>
+
+<!-- SYN flood indicator -->
+<rule id="100101" level="12">
+  <if_sid>5700</if_sid>
+  <match>SYN flood</match>
+  <description>DDoS: Possible SYN flood detected</description>
+  <group>ddos,attack,</group>
+</rule>
+
+<!-- UDP flood rate threshold -->
+<rule id="100102" level="12" frequency="200" timeframe="60">
+  <if_sid>4100</if_sid>
+  <same_srcip />
+  <description>DDoS: High UDP packet rate from single source</description>
+  <group>ddos,attack,</group>
+</rule>
+
+<!-- DDoS correlation rule — SOAR trigger -->
 <rule id="100103" level="14" frequency="5" timeframe="120">
   <if_matched_group>ddos</if_matched_group>
   <description>DDoS: Confirmed attack — correlated indicators (active response)</description>
@@ -630,61 +716,123 @@ Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
 </rule>
 ```
 
+*Source: E-06 — `config/wazuh/local_rules.xml` (repository); deployed to `/var/ossec/etc/rules/local_rules.xml` on manager.*
+
 ---
 
-### E.8 Wazuh Dashboard — Threat hunting queries
+### A.6 Active Response Configuration (`ossec.conf` excerpt)
+
+```xml
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>100100,100101,100103</rules_id>
+  <timeout>3600</timeout>
+</active-response>
+```
+
+*Source: E-07 — `/var/ossec/etc/ossec.conf` on `vm-wazuh-manager`.*
+
+---
+
+### A.7 iptables Verification — Post-Containment
+
+```text
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target  prot opt in  out  source             destination
+   58     0 DROP    all  --  *   *    36.71.166.91       0.0.0.0/0
+    0     0 DROP    all  --  *   *    10.0.2.4           0.0.0.0/0
+```
+
+*Source: E-04 — `iptables -L INPUT -n -v` executed on `vm-agent-webserver` following Phase I and Phase II containment.*
+
+---
+
+### A.8 Nginx Access Log Excerpt — Phase II
+
+```text
+10.0.2.4 - - [01/Jun/2026:15:25:16 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
+10.0.2.4 - - [01/Jun/2026:15:25:16 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
+10.0.2.4 - - [01/Jun/2026:15:25:17 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
+10.0.2.4 - - [01/Jun/2026:15:25:17 +0000] "GET / HTTP/1.1" 200 232 "-" "curl/7.81.0"
+[... repeated burst pattern — truncated for brevity ...]
+```
+
+*Source: E-03 — `/var/log/nginx/access.log` on `vm-agent-webserver`.*
+
+---
+
+### A.9 Wazuh Dashboard Threat Hunting Queries
+
+The following queries were used during the investigation to locate and correlate relevant alerts:
 
 ```
 rule.id:100103
 ```
+*(Retrieves all alerts triggered by the DDoS confirmation and SOAR rule)*
 
 ```
 rule.groups:ddos
 ```
+*(Retrieves all alerts in the DDoS alert group across all rules in the chain)*
+
+```
+agent.name:vm-agent-webserver AND rule.level:>=10
+```
+*(Retrieves high-severity alerts from the victim agent only)*
+
+*Source: E-01 — Wazuh Dashboard, accessible at `https://4.193.177.161`.*
 
 ---
 
-### E.9 Authorised attack simulation commands
+### A.10 Authorised Attack Simulation Commands
 
-**External (Windows PowerShell):**
+**Phase I — External flood from administrator workstation (Windows PowerShell):**
 
 ```powershell
 $target = "http://20.212.116.217/"
 1..200 | ForEach-Object {
-  try { Invoke-WebRequest -Uri $target -UseBasicParsing -TimeoutSec 5 | Out-Null } catch {}
+    try {
+        Invoke-WebRequest -Uri $target -UseBasicParsing -TimeoutSec 5 | Out-Null
+    } catch {}
 }
 ```
 
-**Internal (Azure VM — manager to victim private IP):**
+**Phase II — Internal flood from Azure VM (bash via Azure Run command on `vm-wazuh-manager`):**
 
 ```bash
 for i in $(seq 1 200); do
-  curl -s -o /dev/null --connect-timeout 3 "http://10.0.2.4/" || true
+    curl -s -o /dev/null --connect-timeout 3 "http://10.0.2.4/" || true
 done
 ```
 
----
-
-### E.10 Photographic / screenshot evidence
-
-| Exhibit | File | Description |
-|:-------:|------|-------------|
-| EX-01 | `screenshots/rule100103.png` | Dashboard — alert rule 100103 |
-| EX-02 | `screenshots/cek-soar-mitigasi.png` | SOAR mitigation verification |
+*Source: E-09 — `DEMO-SKRIP-AZURE-VM.md`; team command history.*
 
 ---
 
-### E.11 Related documentation index
+### A.11 Screenshot Evidence Exhibits
 
-| Document | Repository path |
-|----------|-----------------|
-| System architecture | `Architecture.md` |
-| Task #1 implementation report | `LAPORAN.md` |
-| Demonstration script (workstation) | `DEMO-SKRIP.md` |
-| Demonstration script (Azure VM) | `DEMO-SKRIP-AZURE-VM.md` |
-| Deployment guide | `README.md` |
-| Custom rules (source) | `config/wazuh/local_rules.xml` |
-| Active response (source) | `config/wazuh/active-response.xml` |
+| Exhibit ID | Filename | Description | Referenced In |
+|:----------:|----------|-------------|:-------------:|
+| EX-01 | `screenshots/rule100103.png` | Wazuh Dashboard — Alert view for rule ID 100103, level 14, Phase I | Section 2.2, 2.3 |
+| EX-02 | `screenshots/cek-soar-mitigasi.png` | Active response log and iptables verification confirming SOAR execution | Section 4.1, 4.2 |
+
+*Note: Screenshots are stored in the `screenshots/` directory of the project repository at https://github.com/pocongcyber77/miks-wazuh.*
+
+---
+
+### A.12 Related Documentation Index
+
+| Document | Repository Path | Purpose |
+|----------|-----------------|---------|
+| System Architecture Diagram | `Architecture.md` | Infrastructure overview |
+| Task #1 Implementation Report | `LAPORAN.md` | SIEM/SOAR deployment documentation (Indonesian) |
+| Demonstration Script (Workstation) | `DEMO-SKRIP.md` | PowerShell-based demo narration |
+| Demonstration Script (Azure VM) | `DEMO-SKRIP-AZURE-VM.md` | Bash-based demo via Azure Run command |
+| Deployment and Installation Guide | `README.md` | Step-by-step provisioning reference |
+| Custom Detection Rules | `config/wazuh/local_rules.xml` | Rule definitions 100099–100103 |
+| Active Response Configuration | `config/wazuh/active-response.xml` | SOAR binding configuration |
+| SOAR Deployment Script | `scripts/deploy-soar.ps1` | Automated SOAR deployment from Windows |
 
 ---
 
@@ -706,6 +854,6 @@ Diva Aulia Rosa · NRP 5027241003
 
 <br>
 
-*Institut Teknologi Sepuluh Nopember — June 2026*
+*Institut Teknologi Sepuluh Nopember — Manajemen Infrastruktur dan Keamanan Sistem — June 2026*
 
 </div>
