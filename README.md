@@ -68,11 +68,9 @@ git --version && az --version && terraform version && ssh -V
 ## Clone repository
 
 ```bash
-git clone https://github.com/<ORG>/<REPO>.git
-cd <REPO>
+git clone https://github.com/pocongcyber77/miks-wazuh.git
+cd miks-wazuh
 ```
-
-> Ganti `<ORG>/<REPO>` dengan URL GitHub kelompok Anda.
 
 Struktur proyek:
 
