@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DEMO-SKRIP.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="skrip-demonstrasi--wazuh-siem--soar-mitigasi-ddos">Skrip Demonstrasi — Wazuh SIEM + SOAR (Mitigasi DDoS)</h1>
+<p>Dokumen ini untuk <strong>presentasi live</strong>. Tiap bagian punya:</p>
+<ul>
+<li><strong>BACA</strong> — teks lengkap untuk Anda ucapkan (bisa dibaca apa adanya).</li>
+<li><strong>Jalankan</strong> — perintah copy-paste.</li>
+<li><strong>Saat layar…</strong> — apa yang ditunjukkan sambil bicara.</li>
+</ul>
+<p><strong>Estimasi:</strong> 15–20 menit (versi lengkap) | 8 menit (bagian &quot;Demo kilat&quot; di akhir).</p>
+<hr>
+<h2 id="referensi-cepat">Referensi cepat</h2>
+<table>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wazuh Dashboard</td>
+<td><code>https://4.193.177.161</code></td>
+</tr>
+<tr>
+<td>Manager (SSH)</td>
+<td><code>azureuser@4.193.177.161</code></td>
+</tr>
+<tr>
+<td>Web server (target)</td>
+<td><code>http://20.212.116.217</code></td>
+</tr>
+<tr>
+<td>App server</td>
+<td><code>4.193.174.166</code></td>
+</tr>
+<tr>
+<td>Manager private IP</td>
+<td><code>10.0.1.4</code></td>
+</tr>
+<tr>
+<td>SSH key</td>
+<td><code>%USERPROFILE%\.ssh\wazuh-azure</code></td>
+</tr>
+<tr>
+<td>Rule SOAR utama</td>
+<td><strong>100103</strong> (level 14)</td>
+</tr>
+<tr>
+<td>Mitigasi</td>
+<td><code>firewall-drop</code> → iptables DROP</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="pembukaan-sebelum-bagian-teknis">PEMBUKAAN (sebelum bagian teknis)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Selamat [pagi/siang], kami dari kelompok [nama kelompok] akan mendemonstrasikan implementasi <strong>Wazuh SIEM di Microsoft Azure</strong> dengan tambahan kapabilitas <strong>SOAR</strong> untuk menangani serangan <strong>DDoS</strong>.</p>
+<p>Ada dua poin utama tugas kami. Pertama, <strong>mempertahankan kerangka SIEM</strong> yang sudah dipelajari di mata kuliah MIKS—yaitu pengumpulan log terpusat, analisis berbasis aturan, dan visualisasi di dashboard. Kedua, <strong>menambahkan SOAR</strong>—bukan mengganti SIEM—agar ketika DDoS terdeteksi, sistem bisa <strong>memblokir IP penyerang secara otomatis</strong> tanpa menunggu operator mengetik perintah manual.</p>
+<p>Yang perlu ditekankan: <strong>semua komponen Wazuh berjalan di tiga virtual machine Azure</strong>, bukan di laptop saya. Laptop ini hanya dipakai untuk mengontrol infrastruktur dan mensimulasikan penyerang. Arsitekturnya: satu <strong>manager</strong> di subnet <code>10.0.1.0/24</code>, dua <strong>agent</strong>—web server dan application server—di subnet <code>10.0.2.0/24</code>, dengan NSG yang membatasi lalu lintas sesuai desain keamanan.</p>
+</blockquote>
+<h3 id="saat-layar">Saat layar…</h3>
+<p>Tunjukkan slide/diagram arsitektur (3 VM, VNet, alur log port 1514).</p>
+<hr>
+<h2 id="bagian-0--pengecekan-sebelum-demo-%E2%89%882-menit-bisa-di-belakang-layar">Bagian 0 — Pengecekan sebelum demo (≈2 menit, bisa di belakang layar)</h2>
+<h3 id="baca-kalau-audiens-menunggu">BACA (kalau audiens menunggu)</h3>
+<blockquote>
+<p>Sebentar saya pastikan dulu layanan inti Wazuh di manager dalam keadaan aktif, supaya demo tidak gagal di tengah jalan.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">4.193</span>.<span class="hljs-number">177.161</span> <span class="hljs-string">"sudo systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard"</span>
+</div></code></pre>
+<h3 id="baca-setelah-output-active">BACA (setelah output <code>active</code>)</h3>
+<blockquote>
+<p>Baik, <strong>wazuh-manager</strong>, <strong>indexer</strong>, dan <strong>dashboard</strong> semuanya status <strong>active</strong>. Ini fondasi SIEM kita: manager menganalisis log, indexer menyimpan event, dashboard menampilkan alert.</p>
+</blockquote>
+<h3 id="opsional--buka-blokir-ip-anda-jika-demo-kemarin-sudah-memblokir">Opsional — buka blokir IP Anda (jika demo kemarin sudah memblokir)</h3>
+<p>Azure Portal → <code>vm-agent-webserver</code> → <strong>Run command</strong>:</p>
+<pre class="hljs"><code><div>sudo iptables -D INPUT -s $(curl -s ifconfig.me) -j DROP 2&gt;/dev/null; sudo iptables -L INPUT -n -v | head -8
+</div></code></pre>
+<hr>
+<h2 id="bagian-1--arsitektur-siem-%E2%89%882-menit">Bagian 1 — Arsitektur SIEM (≈2 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Saya jelaskan dulu alur datanya, supaya demo nanti masuk akal.</p>
+<p><strong>Agent</strong> di setiap server mengumpulkan log—misalnya log Nginx di web server, log sistem di app server. Log itu dikirim ke <strong>manager</strong> lewat port <strong>1514</strong> dalam jaringan privat Azure.</p>
+<p>Di manager, komponen <strong>analysisd</strong> mencocokkan log dengan <strong>ruleset</strong>—termasuk aturan bawaan Wazuh dan <strong>custom rules DDoS</strong> kami di file <code>local_rules.xml</code>. Kalau pola serangan terpenuhi, terbentuk <strong>alert</strong> dengan level keparahan tertentu.</p>
+<p>Alert disimpan di <strong>indexer</strong> dan bisa dilihat di <strong>Wazuh Dashboard</strong> lewat HTTPS. Itu tiga pilar SIEM klasik: <strong>collect, analyze, visualize</strong>.</p>
+<p>Untuk DDoS kami punya beberapa rule: deteksi <strong>lonjakan request HTTP</strong>, indikasi <strong>SYN flood</strong> di log kernel, indikasi <strong>UDP flood</strong>, lalu rule <strong>korelasi 100103</strong> yang menggabungkan beberapa sinyal <code>ddos</code> dalam jendela waktu 120 detik. Rule inilah yang memicu <strong>active response</strong>—bagian SOAR kami.</p>
+</blockquote>
+<h3 id="saat-layar">Saat layar…</h3>
+<p>Tunjukkan diagram: VM manager + 2 agent, panah log → rules → alert → (opsional) active response.</p>
+<h3 id="baca-penutup-bagian-1">BACA (penutup bagian 1)</h3>
+<blockquote>
+<p>Jadi SIEM menangani <strong>deteksi dan visibilitas</strong>; SOAR menangani <strong>respons otomatis</strong> setelah deteksi terkonfirmasi.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-2--bukti-endpoint-siem-aktif-%E2%89%882-menit">Bagian 2 — Bukti endpoint SIEM aktif (≈2 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Langkah pertama membuktikan SIEM hidup: <strong>endpoint harus terdaftar dan Active</strong>. Kalau agent mati atau tidak terhubung, tidak ada log yang dianalisis—deteksi DDoS tidak mungkin jalan.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">4.193</span>.<span class="hljs-number">177.161</span> <span class="hljs-string">"sudo /var/ossec/bin/agent_control -l"</span>
+</div></code></pre>
+<h3 id="baca-sambil-tunjuk-output">BACA (sambil tunjuk output)</h3>
+<blockquote>
+<p>Di output ini terlihat tiga entitas.</p>
+<p><strong>ID 000</strong> adalah manager itu sendiri—status Local, IP loopback, itu normal.</p>
+<p><strong>ID 001</strong> adalah <code>vm-agent-appserver</code>—application server, status <strong>Active</strong>.</p>
+<p><strong>ID 002</strong> adalah <code>vm-agent-webserver</code>—web server dengan Nginx, ini yang nanti jadi <strong>target utama simulasi DDoS</strong>, juga <strong>Active</strong>.</p>
+<p>Dua agent Active berarti koneksi enrollment ke manager dan pengiriman log berjalan. Ini bukti lapisan <strong>collection</strong> SIEM kami berfungsi.</p>
+</blockquote>
+<h3 id="saat-layar">Saat layar…</h3>
+<p>Buka Dashboard → <strong>Endpoints</strong> → <strong>Agents</strong> — tunjukkan baris yang sama (nama host + status Active).</p>
+<h3 id="baca-di-dashboard">BACA (di dashboard)</h3>
+<blockquote>
+<p>Di dashboard kita lihat hal yang sama dari sisi operator SOC: dua endpoint hijau, siap dikirimi log. Tidak ada agent disconnected atau pending.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-3--baseline-kondisi-normal-%E2%89%881-menit">Bagian 3 — Baseline: kondisi normal (≈1 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Sebelum mensimulasikan serangan, kita tunjukkan <strong>baseline</strong>—kondisi normal. Web server harus merespons HTTP seperti layanan biasa.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div><span class="hljs-built_in">Invoke-WebRequest</span> <span class="hljs-literal">-Uri</span> <span class="hljs-string">"http://20.212.116.217/"</span> <span class="hljs-literal">-UseBasicParsing</span> | <span class="hljs-built_in">Select-Object</span> StatusCode, StatusDescription
+</div></code></pre>
+<h3 id="baca-setelah-statuscode-200">BACA (setelah StatusCode 200)</h3>
+<blockquote>
+<p>Response <strong>200 OK</strong>—halaman lab Nginx terbaca. Di belakang layar, setiap akses tercatat di <code>/var/log/nginx/access.log</code> dan agent meneruskan event itu ke manager. Saat nanti kita kirim ratusan request, volume log ini melonjak—itulah yang dipakai rule deteksi rate-based.</p>
+</blockquote>
+<h3 id="saat-layar">Saat layar…</h3>
+<p>Buka tab browser <code>http://20.212.116.217/</code> — tunjukkan halaman lab.</p>
+<hr>
+<h2 id="bagian-4--konfigurasi-soar-active-response-%E2%89%882-menit">Bagian 4 — Konfigurasi SOAR (active response) (≈2 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Sekarang ke bagian <strong>SOAR</strong>. Di proyek ini SOAR diimplementasikan dengan fitur <strong>active response</strong> bawaan Wazuh—notifikasi saja tidak cukup, kami butuh <strong>mitigasi otomatis</strong>.</p>
+<p>Alurnya: alert rule tertentu → manager <strong>execd</strong> mengirim perintah ke agent → agent menjalankan skrip <strong><code>firewall-drop</code></strong> → <strong>iptables</strong> menambahkan rule <strong>DROP</strong> untuk <strong>IP sumber</strong> serangan. Scope-nya <strong>local</strong>, artinya blokir dilakukan di mesin agent yang kena serangan, bukan di laptop penyerang.</p>
+<p>Rule yang memicu mitigasi antara lain <strong>100100</strong> untuk HTTP rate tinggi, <strong>100101</strong> untuk SYN flood level tinggi, dan <strong>100103</strong> untuk <strong>korelasi DDoS terkonfirmasi</strong>. Demo kita biasanya memicu <strong>100103</strong> setelah beberapa indikator <code>ddos</code> terkumpul.</p>
+</blockquote>
+<h3 id="jalankan-deploy-ulang--aman-di-demo">Jalankan (deploy ulang — aman di demo)</h3>
+<pre class="hljs"><code><div>cd <span class="hljs-string">"a:\Users\natha\OneDrive\Documents\NUGAS\MIKS\MONITORING"</span>
+powershell <span class="hljs-literal">-ExecutionPolicy</span> Bypass <span class="hljs-operator">-File</span> .\scripts\deploy<span class="hljs-literal">-soar</span>.ps1
+</div></code></pre>
+<h3 id="baca-sambil-skrip-jalan">BACA (sambil skrip jalan)</h3>
+<blockquote>
+<p>Skrip ini memasang blok <code>active-response</code> di <code>ossec.conf</code> manager dan memastikan agent tidak menonaktifkan active response. Tanpa langkah ini, alert bisa muncul tapi IP penyerang tidak diblokir.</p>
+</blockquote>
+<h3 id="verifikasi-di-manager">Verifikasi di manager</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">4.193</span>.<span class="hljs-number">177.161</span> <span class="hljs-string">"sudo grep -A2 firewall-drop /var/ossec/etc/ossec.conf | head -20"</span>
+</div></code></pre>
+<h3 id="baca-setelah-grep">BACA (setelah grep)</h3>
+<blockquote>
+<p>Di konfigurasi terlihat command <strong>firewall-drop</strong> terikat ke rule ID <strong>100103</strong> dan rule lain. Timeout blokir kami set sekitar satu jam—cukup untuk lab; di produksi bisa disesuaikan atau digabung dengan playbook SOC.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-5--simulasi-serangan-ddos-%E2%89%882-menit">Bagian 5 — Simulasi serangan DDoS (≈2 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Saya akan mensimulasikan <strong>penyerang</strong>. Skenario lab: <strong>HTTP flood</strong> dari <strong>satu IP</strong>—pola umum serangan application-layer. Ini <strong>bukan</strong> serangan ke internet liar; targetnya <strong>hanya VM kami</strong> di Azure yang sudah kami miliki izin untuk diuji.</p>
+<p>Saya jalankan loop ratusan request HTTP ke web server. Wazuh tidak membedakan &quot;uji lab&quot; atau &quot;serangan nyata&quot;—yang dilihat adalah <strong>pola log</strong>: frekuensi tinggi, grup rule <code>ddos</code>, lalu korelasi.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div><span class="hljs-variable">$target</span> = <span class="hljs-string">"http://20.212.116.217/"</span>
+<span class="hljs-built_in">Write-Host</span> <span class="hljs-string">"Memulai simulasi HTTP flood ke <span class="hljs-variable">$target</span> ..."</span>
+<span class="hljs-number">1</span>..<span class="hljs-number">200</span> | <span class="hljs-built_in">ForEach-Object</span> {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-built_in">Invoke-WebRequest</span> <span class="hljs-literal">-Uri</span> <span class="hljs-variable">$target</span> <span class="hljs-literal">-UseBasicParsing</span> <span class="hljs-literal">-TimeoutSec</span> <span class="hljs-number">5</span> | <span class="hljs-built_in">Out-Null</span>
+  } <span class="hljs-keyword">catch</span> {}
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable">$_</span> % <span class="hljs-number">50</span> <span class="hljs-operator">-eq</span> <span class="hljs-number">0</span>) { <span class="hljs-built_in">Write-Host</span> <span class="hljs-string">"  -&gt; request ke-<span class="hljs-variable">$_</span>"</span> }
+}
+<span class="hljs-built_in">Write-Host</span> <span class="hljs-string">"Simulasi selesai. Tunggu 1-2 menit untuk analisis Wazuh."</span>
+</div></code></pre>
+<h3 id="baca-saat-counter-jalan--setelah-selesai">BACA (saat counter jalan / setelah selesai)</h3>
+<blockquote>
+<p>Request dikirim ke IP publik web server. Di agent, log Nginx bertambah cepat. Manager memproses event—rule <strong>100099</strong> sebagai base rate, <strong>100100</strong> untuk lonjakan HTTP, dan jika dalam dua menit terkumpul cukup indikator grup <strong>ddos</strong>, rule <strong>100103</strong> naik ke <strong>level 14</strong> sebagai <strong>serangan terkonfirmasi</strong>.</p>
+<p>Setelah rule 100103 terpicu, rantai SOAR berjalan otomatis. Kita tunggu sekitar <strong>satu sampai dua menit</strong> agar analysisd dan active response selesai—jangan langsung panik kalau dashboard belum refresh.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-6--deteksi-di-dashboard-%E2%89%883-menit">Bagian 6 — Deteksi di Dashboard (≈3 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Bukti <strong>deteksi SIEM</strong> kita lihat di <strong>Wazuh Dashboard</strong>. Catatan untuk Wazuh versi 4.x: file <code>alerts.log</code> klasik sering tidak dipakai lagi—sumber kebenaran untuk investigasi adalah <strong>indexer</strong> dan modul <strong>Threat hunting</strong> di UI.</p>
+</blockquote>
+<h3 id="saat-layar-ikut-narasi">Saat layar… (ikut narasi)</h3>
+<ol>
+<li>Buka <code>https://4.193.177.161</code>, login admin.</li>
+<li><strong>Threat intelligence</strong> → <strong>Threat hunting</strong> (atau <strong>Security events</strong>).</li>
+<li>Rentang waktu: <strong>Last 15 minutes</strong>.</li>
+</ol>
+<h3 id="baca-sambil-klik-filter">BACA (sambil klik filter)</h3>
+<blockquote>
+<p>Saya filter dengan <code>rule.groups:ddos</code> untuk semua alert terkait DDoS, atau lebih spesifik <code>rule.id:100103</code> untuk alert korelasi yang memicu SOAR.</p>
+</blockquote>
+<p>Filter (salin ke kolom query):</p>
+<pre class="hljs"><code><div>rule.groups:ddos
+</div></code></pre>
+<p>atau</p>
+<pre class="hljs"><code><div>rule.id:100103
+</div></code></pre>
+<h3 id="baca-saat-alert-muncul--tunjuk-baris">BACA (saat alert muncul — tunjuk baris)</h3>
+<blockquote>
+<p>Ini event yang kita cari. Perhatikan beberapa field penting untuk laporan investigasi nanti:</p>
+<ul>
+<li><strong>Rule ID 100103</strong>, level <strong>14</strong>—deskripsi korelasi DDoS dengan active response.</li>
+<li><strong>Agent name</strong> <code>vm-agent-webserver</code>—ini host yang diserang.</li>
+<li><strong>Source IP</strong>—ini <strong>IoC</strong> utama, IP penyerang; di lab ini biasanya IP publik laptop yang menjalankan simulasi.</li>
+<li><strong>Timestamp</strong>—dipakai untuk <strong>technical timeline</strong> di laporan Task 2.</li>
+</ul>
+<p>Alert ini membuktikan requirement <strong>deteksi otomatis</strong>. Belum berarti mitigasi sudah jalan—itu kita buktikan di langkah berikutnya dengan log active response.</p>
+</blockquote>
+<h3 id="baca-kalau-filter-kosong--cadangan">BACA (kalau filter kosong — cadangan)</h3>
+<blockquote>
+<p>Kalau belum muncul, saya perlebar rentang waktu ke 24 jam atau filter <code>rule.id:100100</code> dulu untuk alert rate HTTP. Kadang korelasi 100103 butuh beberapa puluh detik setelah burst request.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-7--mitigasi-soar-firewall-drop-%E2%89%883-menit">Bagian 7 — Mitigasi SOAR: firewall-drop (≈3 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Sekarang bukti <strong>mitigasi otomatis</strong>—inti SOAR kami. Setelah rule 100103 terpicu, manager menginstruksikan agent menjalankan <strong><code>firewall-drop</code></strong>. Agent menambahkan rule <strong>iptables DROP</strong> untuk <strong>source IP</strong> dari alert.</p>
+<p>Dampaknya: trafik dari IP penyerang ke VM web <strong>diblokir di host</strong>. Itu sebabnya kadang setelah demo, SSH atau HTTP dari laptop penyerang <strong>timeout</strong>—itu <strong>expected</strong>, bukan bug.</p>
+</blockquote>
+<h3 id="cara-a--azure-portal-disarankan">Cara A — Azure Portal (disarankan)</h3>
+<h3 id="baca-sambil-buka-portal">BACA (sambil buka portal)</h3>
+<blockquote>
+<p>Karena IP saya mungkin sudah diblokir, saya verifikasi lewat <strong>Azure Run command</strong>—cara operator mengakses VM tanpa SSH langsung dari internet.</p>
+</blockquote>
+<p>Portal → <strong>vm-agent-webserver</strong> → <strong>Run command</strong> → <strong>RunShellScript</strong> → tempel:</p>
+<pre class="hljs"><code><div><span class="hljs-built_in">echo</span> <span class="hljs-string">"=== ACTIVE RESPONSE LOG ==="</span>
+sudo tail -30 /var/ossec/logs/active-responses.log
+<span class="hljs-built_in">echo</span> <span class="hljs-string">""</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">"=== IPTABLES DROP ==="</span>
+sudo iptables -L INPUT -n -v | head -15
+</div></code></pre>
+<h3 id="baca-sambil-tunjuk-output-log">BACA (sambil tunjuk output log)</h3>
+<blockquote>
+<p>Di <strong>active-responses.log</strong> terlihat baris <strong><code>firewall-drop: Starting</code></strong> lalu <strong><code>Ended</code></strong>. Di dalam payload JSON ada <strong>rule id 100103</strong>, level 14, nama agent, dan <strong>srcip</strong> penyerang. Ini adalah <strong>artifact forensik</strong> untuk timeline dan IoC di laporan investigasi.</p>
+</blockquote>
+<h3 id="baca-sambil-tunjuk-iptables">BACA (sambil tunjuk iptables)</h3>
+<blockquote>
+<p>Di <strong>iptables</strong> terlihat chain INPUT dengan target <strong>DROP</strong> untuk IP sumber tertentu, plus counter paket—misalnya puluhan paket sudah diblokir. Ini bukti <strong>containment</strong> otomatis: serangan tidak lagi mencapai layanan di port yang dilindungi rule tersebut.</p>
+<p>Tidak ada operator yang mengetik <code>iptables</code> manual—rantainya murni: <strong>log → rule → alert → active response → blokir</strong>.</p>
+</blockquote>
+<h3 id="cara-b--ssh-ke-web-agent-jika-tidak-timeout">Cara B — SSH ke web agent (jika tidak timeout)</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">20.212</span>.<span class="hljs-number">116.217</span> <span class="hljs-string">"sudo tail -25 /var/ossec/logs/active-responses.log; echo '---'; sudo iptables -L INPUT -n -v | head -12"</span>
+</div></code></pre>
+<h3 id="baca-opsional--tes-gagalnya-request">BACA (opsional — tes gagalnya request)</h3>
+<blockquote>
+<p>Saya coba akses web sekali lagi dari laptop—kalau IP saya sudah di-DROP, request bisa gagal atau timeout. Itu membuktikan mitigasi tidak hanya di log, tapi di <strong>lapisan jaringan</strong>.</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-keyword">try</span> { <span class="hljs-built_in">Invoke-WebRequest</span> <span class="hljs-literal">-Uri</span> <span class="hljs-string">"http://20.212.116.217/"</span> <span class="hljs-literal">-UseBasicParsing</span> <span class="hljs-literal">-TimeoutSec</span> <span class="hljs-number">5</span> } <span class="hljs-keyword">catch</span> { <span class="hljs-variable">$_</span>.Exception.Message }
+</div></code></pre>
+<hr>
+<h2 id="bagian-8--validasi-ruleset-%E2%89%881-menit">Bagian 8 — Validasi ruleset (≈1 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Sebagai penutup teknis singkat: sebelum custom rules dipakai, kami validasi sintaks XML agar manager tidak gagal restart. Ini praktik operasional SIEM—rules salah format bisa mematikan seluruh deteksi.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">4.193</span>.<span class="hljs-number">177.161</span> <span class="hljs-string">"sudo /var/ossec/bin/wazuh-analysisd -t 2&gt;&amp;1 | tail -5"</span>
+</div></code></pre>
+<h3 id="baca-setelah-output-sukses">BACA (setelah output sukses)</h3>
+<blockquote>
+<p>Perintah <code>wazuh-analysisd -t</code> mengecek ruleset tanpa mengganggu produksi. Tidak ada error berarti file <code>local_rules.xml</code> kami valid untuk engine Wazuh 4.10.</p>
+</blockquote>
+<hr>
+<h2 id="bagian-9--penutup-presentasi-%E2%89%882-menit">Bagian 9 — Penutup presentasi (≈2 menit)</h2>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Saya rangkum pemenuhan tugas dan apa yang bisa dilanjutkan ke <strong>laporan investigasi insiden</strong>.</p>
+<p><strong>Pertama—SIEM sebagai fondasi:</strong> infrastruktur Azure tiga VM, agent Active, log terpusat, custom rules DDoS, visualisasi di dashboard. Ini selaras kerangka MIKS: collect, analyze, visualize.</p>
+<p><strong>Kedua—SOAR untuk DDoS:</strong> deteksi otomatis lewat rules, terutama korelasi <strong>100103</strong>; mitigasi otomatis lewat <strong>firewall-drop</strong> dan <strong>iptables DROP</strong> di agent. Dua pilar requirement terpenuhi: <strong>deteksi</strong> dan <strong>mitigasi</strong> tanpa campur tangan manual di menit kritis.</p>
+<p><strong>Ketiga—lanjutan Task 2:</strong> insiden simulasi ini punya timeline dari <code>active-responses.log</code>, IoC berupa IP sumber dan rule ID, sistem terdampak <code>vm-agent-webserver</code>, containment sudah otomatis, recovery bisa berupa hapus rule iptables atau tuning threshold.</p>
+<p><strong>Keempat—keterbatasan lab:</strong> ini lingkungan edukasi, bukan produksi. Di dunia nyata kita akan tambahkan WAF, rate limiting di edge, playbook human approval untuk false positive, dan integrasi tiket SOC.</p>
+<p>Terima kasih. Silakan pertanyaan.</p>
+</blockquote>
+<h3 id="jalankan-opsional--tunjuk-ip-infrastruktur">Jalankan (opsional — tunjuk IP infrastruktur)</h3>
+<pre class="hljs"><code><div>cd <span class="hljs-string">"a:\Users\natha\OneDrive\Documents\NUGAS\MIKS\MONITORING\terraform"</span>
+terraform output
+</div></code></pre>
+<hr>
+<h2 id="demo-kilat--baca--perintah-%E2%89%888-menit">Demo kilat — BACA + perintah (≈8 menit)</h2>
+<h3 id="baca-pembuka-singkat">BACA (pembuka singkat)</h3>
+<blockquote>
+<p>Demo singkat: SIEM Wazuh di Azure, simulasi HTTP flood, deteksi rule 100103, mitigasi otomatis firewall-drop. Semua komponen di cloud, laptop hanya penyerang simulasi.</p>
+</blockquote>
+<h3 id="jalankan">Jalankan</h3>
+<pre class="hljs"><code><div>ssh.exe <span class="hljs-literal">-i</span> <span class="hljs-variable">$env:USERPROFILE</span>\.ssh\wazuh<span class="hljs-literal">-azure</span> azureuser@<span class="hljs-number">4.193</span>.<span class="hljs-number">177.161</span> <span class="hljs-string">"sudo /var/ossec/bin/agent_control -l"</span>
+</div></code></pre>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Dua agent Active—SIEM siap. Sekarang serangan simulasi.</p>
+</blockquote>
+<pre class="hljs"><code><div><span class="hljs-number">1</span>..<span class="hljs-number">150</span> | <span class="hljs-built_in">ForEach-Object</span> { <span class="hljs-keyword">try</span> { <span class="hljs-built_in">Invoke-WebRequest</span> <span class="hljs-literal">-Uri</span> <span class="hljs-string">"http://20.212.116.217/"</span> <span class="hljs-literal">-UseBasicParsing</span> <span class="hljs-literal">-TimeoutSec</span> <span class="hljs-number">5</span> | <span class="hljs-built_in">Out-Null</span> } <span class="hljs-keyword">catch</span> {} }
+<span class="hljs-built_in">Write-Host</span> <span class="hljs-string">"Tunggu 90 detik, buka Dashboard."</span>
+</div></code></pre>
+<h3 id="baca">BACA</h3>
+<blockquote>
+<p>Buka <code>https://4.193.177.161</code>, filter <code>rule.id:100103</code>. Lalu Azure Portal, VM web server, Run command, tail <code>active-responses.log</code>—bukti IP penyerang di-DROP otomatis. Selesai.</p>
+</blockquote>
+<hr>
+<h2 id="recovery-jangan-dibaca-ke-audiens">Recovery (jangan dibaca ke audiens)</h2>
+<pre class="hljs"><code><div>sudo iptables -D INPUT -s &lt;IP_PENYERANG&gt; -j DROP
+</div></code></pre>
+<p>IP penyerang = IP publik laptop Anda (https://ifconfig.me).</p>
+<hr>
+<h2 id="troubleshooting--baca-jika-demo-macet">Troubleshooting — BACA jika demo macet</h2>
+<table>
+<thead>
+<tr>
+<th>Masalah</th>
+<th>BACA ke audiens (santai)</th>
+<th>Tindakan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH manager gagal</td>
+<td>&quot;Koneksi ke manager delay, saya cek status VM di Azure.&quot;</td>
+<td>Portal → VM running</td>
+</tr>
+<tr>
+<td>Tidak ada alert</td>
+<td>&quot;Analysis butuh waktu indexing, saya perlebar window dan ulang request.&quot;</td>
+<td>Ulangi loop 200, filter 24h</td>
+</tr>
+<tr>
+<td>SSH web timeout</td>
+<td>&quot;Ini justru bukti blokir SOAR berhasil; kita buka log lewat Azure Run command.&quot;</td>
+<td>Portal Run command</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Selaras dengan <code>LAPORAN.md</code>, <code>README.md</code>, <code>Architecture.md</code>.</em></p>
+
+</body>
+</html>

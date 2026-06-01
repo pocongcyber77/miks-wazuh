@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+terraform.tfvars
+*.auto.tfvars
+
+# Secrets
+*.pem
+*.key
+id_rsa*
+.env
+
+# OS
+.DS_Store
+Thumbs.db

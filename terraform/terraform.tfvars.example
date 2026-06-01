@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars and fill in your SSH public key.
+# ssh-keygen -t rsa -b 4096 -f ~/.ssh/wazuh-azure
+# Then paste contents of wazuh-azure.pub below.
+
+location            = "southeastasia"
+resource_group_name = "rg-wazuh-siem"
+admin_username      = "azureuser"
+
+ssh_public_key = <<-EOF
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQ... your-key-here ... user@host
+EOF

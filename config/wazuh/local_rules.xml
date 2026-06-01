@@ -1,0 +1,51 @@
+<!--
+  Custom DDoS detection rules — Architecture.md Section 7
+  Custom IDs 100100+ (Wazuh requires if_matched_sid with frequency/timeframe)
+-->
+<group name="ddos,attack,">
+
+  <!-- Base: web/HTTP event (parent for rate rule) -->
+  <rule id="100099" level="3">
+    <if_sid>31100,31101,31102,31103,31104,31105,31106,31107,31108,31109,31110,31151</if_sid>
+    <description>DDoS: HTTP request event (base)</description>
+    <group>ddos,nginx,base,</group>
+  </rule>
+
+  <!-- Rule 100100: High HTTP request rate (>100 req/min per IP) -->
+  <rule id="100100" level="10" frequency="100" timeframe="60">
+    <if_matched_sid>100099</if_matched_sid>
+    <same_source_ip />
+    <description>DDoS: High HTTP request rate detected from single IP (>100 req/min)</description>
+    <group>ddos,nginx,</group>
+  </rule>
+
+  <!-- Rule 100101: SYN flood kernel indicator -->
+  <rule id="100101" level="12">
+    <match>request_sock: possible SYN flood|possible SYN flood|TCP: request_sock</match>
+    <description>DDoS: Possible SYN Flood detected (kernel)</description>
+    <group>ddos,syn_flood,</group>
+  </rule>
+
+  <!-- Base: UDP flood log line -->
+  <rule id="100109" level="3">
+    <match>UDP flood|DDoS|iptables.*UDP</match>
+    <description>DDoS: UDP-related event (base)</description>
+    <group>ddos,udp_base,</group>
+  </rule>
+
+  <!-- Rule 100102: UDP flood rate -->
+  <rule id="100102" level="12" frequency="500" timeframe="1">
+    <if_matched_sid>100109</if_matched_sid>
+    <same_source_ip />
+    <description>DDoS: Possible UDP Flood detected</description>
+    <group>ddos,udp_flood,</group>
+  </rule>
+
+  <!-- Rule 100103: Correlated DDoS — active response -->
+  <rule id="100103" level="14" frequency="5" timeframe="120">
+    <if_matched_group>ddos</if_matched_group>
+    <description>DDoS: Confirmed attack — correlated indicators (active response)</description>
+    <group>ddos,attack,active_response,</group>
+  </rule>
+
+</group>

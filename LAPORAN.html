@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="[Nama Lengkap]" />
+  <title>LAPORAN Wazuh SIEM</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">LAPORAN Wazuh SIEM</h1>
+<p class="author">[Nama Lengkap]</p>
+<p class="date">1 Juni 2026</p>
+</header>
+<section
+id="implementasi-wazuh-siem-pada-microsoft-azure-untuk-deteksi-serangan-ddos"
+data-align="center">
+<h1>IMPLEMENTASI WAZUH SIEM PADA MICROSOFT AZURE UNTUK DETEKSI SERANGAN
+DDoS</h1>
+<h2 id="laporan-praktikum-proyek-akhir-mata-kuliah-miks">Laporan
+Praktikum / Proyek Akhir Mata Kuliah MIKS</h2>
+<p><br><br></p>
+<p><strong>Disusun oleh:</strong><br />
+[Nama Lengkap]<br />
+[NIM]</p>
+<p><br></p>
+<p><strong>Program Studi:</strong> [Nama Prodi]<br />
+<strong>Institut Teknologi Sepuluh Nopember</strong><br />
+<strong>Surabaya, Juni 2026</strong></p>
+</section>
+<hr />
+<h2 id="abstrak">Abstrak</h2>
+<p>Penelitian ini bertujuan merancang, mengimplementasikan, dan menguji
+platform <em>Security Information and Event Management</em> (SIEM)
+berbasis Wazuh pada infrastruktur <em>cloud</em> Microsoft Azure, dengan
+kapabilitas <strong>SOAR</strong> (<em>Security Orchestration,
+Automation and Response</em>) untuk deteksi dan mitigasi otomatis vektor
+<em>Distributed Denial of Service</em> (DDoS). Arsitektur terdiri atas
+satu <em>Wazuh manager</em> (terintegrasi <em>indexer</em> dan
+<em>dashboard</em>) serta dua <em>agent</em> (<em>web server</em> Nginx
+dan <em>application server</em>). Log dikumpulkan melalui TCP 1514
+terenkripsi. <em>Custom rules</em> (ID 100099–100103) mendeteksi
+lonjakan HTTP, indikator SYN/UDP, dan korelasi DDoS. <em>Active
+response</em> <code>firewall-drop</code> memblokir IP penyerang via
+<code>iptables</code> pada agent. Pengujian pada 1 Juni 2026 memicu
+<strong>rule 100103</strong> (level 14) dari IP
+<code>36.71.166.91</code>, dengan bukti pada
+<code>active-responses.log</code> dan 58 paket <strong>DROP</strong> di
+iptables. Seluruh <em>agent</em> berstatus <strong>Active</strong>;
+requirement SIEM + SOAR terpenuhi.</p>
+<p><strong>Kata kunci:</strong> Wazuh, SIEM, SOAR, DDoS, Microsoft
+Azure, Terraform, Nginx, <em>custom rules</em>, <em>active
+response</em>, <em>firewall-drop</em></p>
+<hr />
+<h2 id="daftar-isi">Daftar Isi</h2>
+<ol type="1">
+<li><a href="#1-pendahuluan">Pendahuluan</a></li>
+<li><a href="#2-tinjauan-pustaka-dan-landasan-teori">Tinjauan Pustaka
+dan Landasan Teori</a></li>
+<li><a href="#3-perancangan-sistem">Perancangan Sistem</a></li>
+<li><a href="#4-implementasi">Implementasi</a></li>
+<li><a href="#5-metodologi-pengujian">Metodologi Pengujian</a></li>
+<li><a href="#6-hasil-dan-pembahasan">Hasil dan Pembahasan</a></li>
+<li><a href="#7-kesimpulan-dan-saran">Kesimpulan dan Saran</a></li>
+<li><a href="#8-daftar-pustaka">Daftar Pustaka</a></li>
+<li><a href="#9-lampiran">Lampiran</a></li>
+</ol>
+<hr />
+<h2 id="daftar-tabel">Daftar Tabel</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th>Judul</th>
+<th style="text-align: center;">Halaman</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Spesifikasi mesin virtual</td>
+<td style="text-align: center;">§4.1</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Matriks komunikasi jaringan</td>
+<td style="text-align: center;">§3.3</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Pemetaan <em>custom rules</em> DDoS</td>
+<td style="text-align: center;">§4.4</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Kendala implementasi dan solusi</td>
+<td style="text-align: center;">§6.3</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Checklist bukti pengujian</td>
+<td style="text-align: center;">§9.3</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="daftar-gambar">Daftar Gambar</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th>Judul</th>
+<th>Sumber</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Arsitektur infrastruktur Azure</td>
+<td><code>Architecture.md</code> §1</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Arsitektur komponen Wazuh</td>
+<td><code>Architecture.md</code> §2</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><em>Pipeline</em> pemrosesan log</td>
+<td><code>Architecture.md</code> §4</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Alur skenario serangan DDoS</td>
+<td><code>Architecture.md</code> §5</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Model kepadatan log</td>
+<td><code>Architecture.md</code> §6</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td>Rantai aturan deteksi DDoS</td>
+<td><code>Architecture.md</code> §7</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Catatan penyusun:</strong> Sisipkan tangkapan layar
+(<em>screenshot</em>) Azure Portal, Wazuh Dashboard (Agents, Security
+Events), dan terminal pada posisi yang ditandai <strong>[SS-n]</strong>
+di laporan ini.</p>
+</blockquote>
+<hr />
+<h2 id="pendahuluan">1. Pendahuluan</h2>
+<h3 id="latar-belakang">1.1 Latar Belakang</h3>
+<p>Serangan <em>Distributed Denial of Service</em> (DDoS) merupakan
+ancaman yang menargetkan ketersediaan layanan dengan membanjiri sistem
+target menggunakan volume permintaan atau trafik yang abnormal. Layanan
+berbasis web—terutama yang di-host pada infrastruktur
+<em>cloud</em>—menjadi sasaran umum karena eksposur port publik
+(misalnya HTTP/HTTPS). Tanpa sistem pemantauan terpusat, administrator
+kesulitan mendeteksi pola serangan secara dini, berkorelasi antar sumber
+log, dan merespons insiden secara terstruktur.</p>
+<p><em>Security Information and Event Management</em> (SIEM)
+mengintegrasikan pengumpulan log, normalisasi, korelasi, peringatan
+(<em>alerting</em>), dan visualisasi dalam satu platform. Wazuh
+merupakan solusi SIEM/XDR <em>open source</em> yang menyediakan
+<em>manager</em>, <em>agent</em>, <em>indexer</em> (berbasis
+OpenSearch), dan <em>dashboard</em> dalam satu ekosistem. Microsoft
+Azure menyediakan infrastruktur virtual yang fleksibel untuk mendukung
+laboratorium keamanan siber dengan segmentasi jaringan melalui
+<em>Virtual Network</em> (VNet) dan <em>Network Security Group</em>
+(NSG).</p>
+<h3 id="rumusan-masalah">1.2 Rumusan Masalah</h3>
+<ol type="1">
+<li>Bagaimana merancang arsitektur Wazuh SIEM pada Azure yang memisahkan
+<em>manager</em> dan <em>agent</em> secara jaringan?</li>
+<li>Bagaimana mengimplementasikan pengumpulan log dari <em>web
+server</em> dan <em>application server</em> ke <em>manager</em>?</li>
+<li>Bagaimana mendeteksi indikasi DDoS menggunakan <em>custom rules</em>
+dan menampilkan <em>alert</em> pada <em>dashboard</em>?</li>
+</ol>
+<h3 id="tujuan">1.3 Tujuan</h3>
+<p><strong>Tujuan umum:</strong> Menerapkan platform Wazuh SIEM pada
+Microsoft Azure untuk monitoring keamanan <em>endpoint</em> dan deteksi
+indikasi serangan DDoS.</p>
+<p><strong>Tujuan khusus:</strong></p>
+<ol type="1">
+<li>Membangun infrastruktur <em>cloud</em> (VNet, subnet, NSG, tiga VM)
+menggunakan Terraform.</li>
+<li>Menginstal dan mengkonfigurasi Wazuh <em>manager</em>,
+<em>indexer</em>, <em>dashboard</em>, serta dua <em>agent</em>.</li>
+<li>Menerapkan <em>custom rules</em> deteksi DDoS pada
+<code>local_rules.xml</code>.</li>
+<li>Melakukan simulasi serangan terkontrol dan menganalisis
+<em>alert</em> yang dihasilkan.</li>
+</ol>
+<h3 id="ruang-lingkup">1.4 Ruang Lingkup</h3>
+<ul>
+<li>Lingkungan: laboratorium akademik (bukan produksi).</li>
+<li><em>Cloud provider:</em> Microsoft Azure (subscription Azure for
+Students).</li>
+<li><em>Region:</em> Southeast Asia.</li>
+<li>Jenis serangan simulasi: <em>HTTP request burst</em>; <em>SYN
+flood</em> bersifat opsional.</li>
+<li>Versi perangkat lunak: Ubuntu 22.04 LTS, Wazuh 4.10.x.</li>
+</ul>
+<h3 id="sistematika-penulisan">1.5 Sistematika Penulisan</h3>
+<p>Bab 2 membahas landasan teori; Bab 3 menjelaskan perancangan; Bab 4
+implementasi; Bab 5 metodologi pengujian; Bab 6 hasil dan pembahasan;
+Bab 7 kesimpulan; dilanjutkan daftar pustaka dan lampiran.</p>
+<hr />
+<h2 id="tinjauan-pustaka-dan-landasan-teori">2. Tinjauan Pustaka dan
+Landasan Teori</h2>
+<h3 id="serangan-ddos">2.1 Serangan DDoS</h3>
+<p>DDoS bertujuan mengganggu ketersediaan layanan melalui konsumsi
+sumber daya (CPU, memori, koneksi jaringan, <em>bandwidth</em>).
+Kategori umum:</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 31%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Jenis</th>
+<th>Karakteristik</th>
+<th>Indikator log (contoh)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Volumetrik (HTTP/UDP flood)</td>
+<td>Volume permintaan sangat tinggi</td>
+<td>Lonjakan baris <code>access.log</code> Nginx</td>
+</tr>
+<tr>
+<td>SYN flood</td>
+<td>Banyak paket SYN, <em>backlog</em> penuh</td>
+<td>Pesan kernel <code>possible SYN flood</code></td>
+</tr>
+<tr>
+<td>Aplikasi</td>
+<td>Permintaan yang membebani aplikasi</td>
+<td>Pola URL/status code abnormal</td>
+</tr>
+</tbody>
+</table>
+<h3 id="security-information-and-event-management-siem">2.2 Security
+Information and Event Management (SIEM)</h3>
+<p>SIEM menyediakan tahapan:</p>
+<ol type="1">
+<li><strong>Collection</strong> — pengumpulan log dari <em>host</em>,
+aplikasi, dan perangkat jaringan.</li>
+<li><strong>Normalization / Decoding</strong> — parsing log ke field
+terstruktur.</li>
+<li><strong>Correlation</strong> — mencocokkan event dengan aturan
+(<em>rules</em>) dan mendeteksi pola.</li>
+<li><strong>Alerting &amp; Response</strong> — notifikasi dan tindakan
+otomatis (<em>active response</em>).</li>
+<li><strong>Visualization</strong> — tampilan insiden untuk analis
+keamanan.</li>
+</ol>
+<h3 id="platform-wazuh">2.3 Platform Wazuh</h3>
+<p>Komponen utama dalam arsitektur ini:</p>
+<table>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Fungsi</th>
+<th style="text-align: center;">Port (lab)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wazuh-manager</code> / <code>analysisd</code></td>
+<td>Analisis log dan <em>rule matching</em></td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td><code>wazuh-remoted</code></td>
+<td>Komunikasi <em>agent</em></td>
+<td style="text-align: center;">1514/TCP</td>
+</tr>
+<tr>
+<td><code>wazuh-authd</code></td>
+<td>Registrasi <em>agent</em></td>
+<td style="text-align: center;">1515/TCP</td>
+</tr>
+<tr>
+<td><code>wazuh-indexer</code></td>
+<td>Penyimpanan indeks (OpenSearch)</td>
+<td style="text-align: center;">9200/TCP</td>
+</tr>
+<tr>
+<td><code>wazuh-dashboard</code></td>
+<td>Antarmuka web</td>
+<td style="text-align: center;">443/TCP</td>
+</tr>
+<tr>
+<td><code>wazuh-agent</code></td>
+<td>Pengumpulan log di <em>endpoint</em></td>
+<td style="text-align: center;">—</td>
+</tr>
+</tbody>
+</table>
+<p>Komunikasi <em>agent</em>–<em>manager</em> dienkripsi (AES-256-CBC)
+dengan kompresi zlib.</p>
+<h3 id="infrastruktur-azure-yang-relevan">2.4 Infrastruktur Azure yang
+Relevan</h3>
+<ul>
+<li><strong>Resource Group:</strong> wadah logis untuk sumber daya
+terkait.</li>
+<li><strong>Virtual Network (VNet):</strong> segmentasi alamat IP
+privat.</li>
+<li><strong>Subnet:</strong> pemisahan <em>manager</em> dan
+<em>agent</em>.</li>
+<li><strong>Network Security Group (NSG):</strong> kontrol trafik
+<em>inbound</em>/<em>outbound</em>.</li>
+<li><strong>Virtual Machine:</strong> komputasi untuk <em>manager</em>
+dan <em>agent</em>.</li>
+</ul>
+<hr />
+<h2 id="perancangan-sistem">3. Perancangan Sistem</h2>
+<p>Dokumen perancangan lengkap dengan diagram Mermaid tersedia pada
+berkas <a href="./Architecture.md"><code>Architecture.md</code></a>. Bab
+ini merangkum elemen-elemen utama.</p>
+<h3 id="arsitektur-infrastruktur-azure">3.1 Arsitektur Infrastruktur
+Azure</h3>
+<p><strong>[Gambar 1 — Arsitektur infrastruktur Azure]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §1. Sisipkan diagram atau
+tangkapan layar Azure Portal.</em></p>
+<table>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Nama</th>
+<th>Spesifikasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource Group</td>
+<td><code>rg-wazuh-siem</code></td>
+<td>Region: <code>southeastasia</code></td>
+</tr>
+<tr>
+<td>Virtual Network</td>
+<td><code>vnet-wazuh</code></td>
+<td><code>10.0.0.0/16</code></td>
+</tr>
+<tr>
+<td>Subnet manager</td>
+<td><code>sn-manager</code></td>
+<td><code>10.0.1.0/24</code></td>
+</tr>
+<tr>
+<td>Subnet agents</td>
+<td><code>sn-agents</code></td>
+<td><code>10.0.2.0/24</code></td>
+</tr>
+<tr>
+<td>VM Manager</td>
+<td><code>vm-wazuh-manager</code></td>
+<td>Standard_B2s, Ubuntu 22.04</td>
+</tr>
+<tr>
+<td>VM Web</td>
+<td><code>vm-agent-webserver</code></td>
+<td>Standard_B1s, Ubuntu 22.04, Nginx</td>
+</tr>
+<tr>
+<td>VM App</td>
+<td><code>vm-agent-appserver</code></td>
+<td>Standard_B1s, Ubuntu 22.04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Alamat IP implementasi (hasil
+<code>terraform apply</code>):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>IP Privat</th>
+<th>IP Publik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wazuh Manager</td>
+<td><code>10.0.1.4</code></td>
+<td><code>4.193.177.161</code></td>
+</tr>
+<tr>
+<td>Agent Web (Nginx)</td>
+<td><code>10.0.2.4</code></td>
+<td><code>20.212.116.217</code></td>
+</tr>
+<tr>
+<td>Agent App</td>
+<td><code>10.0.2.5</code></td>
+<td><code>4.193.174.166</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="arsitektur-komponen-wazuh">3.2 Arsitektur Komponen Wazuh</h3>
+<p><strong>[Gambar 2 — Arsitektur komponen Wazuh]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §2.</em></p>
+<ul>
+<li><strong>Manager</strong> (<code>10.0.1.4</code>):
+<code>analysisd</code>, <code>remoted</code>, <code>authd</code>,
+<code>execd</code>, <code>wazuh-apid</code>, <code>wazuh-indexer</code>,
+<code>wazuh-dashboard</code>.</li>
+<li><strong>Agent Web</strong> (<code>10.0.2.4</code>):
+<code>wazuh-agentd</code>, <code>logcollector</code> (syslog, nginx),
+<code>syscheck</code>, <code>rootcheck</code>, Nginx:80.</li>
+<li><strong>Agent App</strong> (<code>10.0.2.5</code>):
+<code>wazuh-agentd</code>, <code>logcollector</code> (syslog, dpkg),
+<code>syscheck</code>, <code>rootcheck</code>.</li>
+</ul>
+<h3 id="matriks-komunikasi-jaringan">3.3 Matriks Komunikasi
+Jaringan</h3>
+<p><strong>Tabel 2 — Matriks komunikasi jaringan</strong></p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 23%" />
+<col style="width: 32%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sumber</th>
+<th>Destinasi</th>
+<th style="text-align: center;">Protokol/Port</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent 1, Agent 2</td>
+<td>Manager</td>
+<td style="text-align: center;">TCP 1514</td>
+<td>Pengiriman event terenkripsi</td>
+</tr>
+<tr>
+<td>Agent 1, Agent 2</td>
+<td>Manager</td>
+<td style="text-align: center;">TCP 1515</td>
+<td>Registrasi <em>agent</em> (<code>agent-auth</code>)</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>Manager</td>
+<td style="text-align: center;">TCP 443</td>
+<td>Wazuh Dashboard (HTTPS)</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>Semua VM</td>
+<td style="text-align: center;">TCP 22</td>
+<td>Administrasi SSH</td>
+</tr>
+<tr>
+<td>Attacker (simulasi)</td>
+<td>Agent Web</td>
+<td style="text-align: center;">TCP 80</td>
+<td>HTTP ke Nginx</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>Manager</td>
+<td style="text-align: center;">TCP 55000</td>
+<td>Wazuh API (opsional)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kebijakan NSG (ringkas):</strong></p>
+<ul>
+<li><strong>nsg-manager:</strong> izinkan 22, 443, 1514, 1515 (dari
+subnet agent), 55000; tolak lainnya.</li>
+<li><strong>nsg-agents:</strong> izinkan 22, 80; tolak lainnya.</li>
+</ul>
+<h3 id="pipeline-pemrosesan-log">3.4 Pipeline Pemrosesan Log</h3>
+<p><strong>[Gambar 3 — Pipeline pemrosesan log]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §4.</em></p>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 36%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">Fase</th>
+<th>Proses</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Collection (<code>logcollector</code>)</td>
+<td>Event mentah dari berkas log</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Transport (<code>wazuh-agentd</code>, TCP 1514)</td>
+<td>Event terkompresi &amp; terenkripsi</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Decoding (<code>analysisd</code>)</td>
+<td>Field terstruktur</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Rule matching</td>
+<td>Alert bila aturan terpenuhi</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Output</td>
+<td>Indeks <code>wazuh-alerts-*</code>, Dashboard, <em>active
+response</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sumber log pada agent web:</strong>
+<code>/var/log/syslog</code>, <code>/var/log/auth.log</code>,
+<code>/var/log/kern.log</code>, <code>/var/log/nginx/access.log</code>,
+<code>/var/log/nginx/error.log</code>.</p>
+<p><strong>Sumber log pada agent app:</strong>
+<code>/var/log/syslog</code>, <code>/var/log/auth.log</code>,
+<code>/var/log/kern.log</code>, <code>/var/log/dpkg.log</code>.</p>
+<h3 id="skenario-serangan-ddos-desain">3.5 Skenario Serangan DDoS
+(Desain)</h3>
+<p><strong>[Gambar 4 — Diagram urutan serangan DDoS]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §5.</em></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Fase</th>
+<th>Aktivitas</th>
+<th>Hasil yang diharapkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Trafik normal (~10 req/s)</td>
+<td>Event tercatat, tanpa alert kritis</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>SYN flood / HTTP flood</td>
+<td>Lonjakan log, pemicu aturan DDoS</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>Deteksi</td>
+<td>Alert level tinggi di indexer/dashboard</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Active response</td>
+<td><code>firewall-drop</code> memblokir IP penyerang</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td>Pasca-mitigasi</td>
+<td>Timeline insiden lengkap di dashboard</td>
+</tr>
+</tbody>
+</table>
+<h3 id="model-kepadatan-log-desain">3.6 Model Kepadatan Log
+(Desain)</h3>
+<p><strong>[Gambar 5 — Model kepadatan log]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §6.</em></p>
+<table>
+<thead>
+<tr>
+<th>Kondisi</th>
+<th style="text-align: center;">Agent Web</th>
+<th style="text-align: center;">Agent App</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td style="text-align: center;">~5 event/s</td>
+<td style="text-align: center;">~3 event/s</td>
+<td style="text-align: center;">~8 event/s</td>
+</tr>
+<tr>
+<td>Saat DDoS</td>
+<td style="text-align: center;">~500+ event/s</td>
+<td style="text-align: center;">~3 event/s</td>
+<td style="text-align: center;">~503 event/s</td>
+</tr>
+</tbody>
+</table>
+<p>Distribusi sumber log (desain): syslog 35%, auth 15%, kern 20%, nginx
+access 25%, nginx error 5%. Agent web menjadi target utama (≈85% event
+saat serangan).</p>
+<h3 id="rancangan-custom-rules-ddos">3.7 Rancangan Custom Rules
+DDoS</h3>
+<p>Pada dokumen arsitektur awal, ID aturan direncanakan
+<strong>100001–100004</strong>. Pada implementasi final, digunakan
+rentang <strong>100099–100103</strong> untuk menghindari konflik dengan
+aturan bawaan Wazuh dan memenuhi sintaks valid
+(<code>if_matched_sid</code>, <code>if_matched_group</code>).</p>
+<p><strong>Tabel 3 — Pemetaan custom rules DDoS</strong></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 29%" />
+<col style="width: 19%" />
+<col style="width: 12%" />
+<col style="width: 19%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">ID Implementasi</th>
+<th style="text-align: center;">ID Desain</th>
+<th style="text-align: center;">Level</th>
+<th>Deskripsi</th>
+<th>Mekanisme</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">100099</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">3</td>
+<td>Base event HTTP/Nginx</td>
+<td><code>if_sid</code> decoder web</td>
+</tr>
+<tr>
+<td style="text-align: center;">100100</td>
+<td style="text-align: center;">100001</td>
+<td style="text-align: center;">10</td>
+<td>HTTP rate &gt;100 req/min per IP</td>
+<td><code>frequency</code> + <code>if_matched_sid</code> 100099</td>
+</tr>
+<tr>
+<td style="text-align: center;">100101</td>
+<td style="text-align: center;">100002</td>
+<td style="text-align: center;">12</td>
+<td>Indikasi SYN flood</td>
+<td><code>match</code> pada <code>kern.log</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">100109</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">3</td>
+<td>Base event UDP</td>
+<td><code>match</code> pada syslog</td>
+</tr>
+<tr>
+<td style="text-align: center;">100102</td>
+<td style="text-align: center;">100003</td>
+<td style="text-align: center;">12</td>
+<td>UDP flood rate</td>
+<td><code>frequency</code> + <code>if_matched_sid</code> 100109</td>
+</tr>
+<tr>
+<td style="text-align: center;">100103</td>
+<td style="text-align: center;">100004</td>
+<td style="text-align: center;">14</td>
+<td>Korelasi DDoS</td>
+<td><code>if_matched_group</code> <code>ddos</code>, <em>active
+response</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>[Gambar 6 — Rantai aturan DDoS]</strong><br />
+<em>Sumber: <code>Architecture.md</code> §7 (diadaptasi ke ID
+100100–100103).</em></p>
+<hr />
+<h2 id="implementasi">4. Implementasi</h2>
+<h3 id="provisioning-infrastruktur-dengan-terraform">4.1 Provisioning
+Infrastruktur dengan Terraform</h3>
+<p>Infrastruktur di-<em>provision</em> menggunakan modul Terraform pada
+direktori <code>terraform/</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> init</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> plan</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">terraform</span> apply</span></code></pre></div>
+<p><em>Output</em> utama: IP publik <em>manager</em> dan <em>agent</em>,
+Resource Group <code>rg-wazuh-siem</code>, serta konfigurasi cloud-init
+untuk bootstrap awal.</p>
+<p><strong>Tabel 1 — Spesifikasi mesin virtual
+(implementasi)</strong></p>
+<table>
+<thead>
+<tr>
+<th>VM</th>
+<th>SKU</th>
+<th style="text-align: center;">vCPU</th>
+<th style="text-align: center;">RAM</th>
+<th style="text-align: center;">Disk OS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vm-wazuh-manager</td>
+<td>Standard_B2s</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4 GiB</td>
+<td style="text-align: center;">64 GiB</td>
+</tr>
+<tr>
+<td>vm-agent-webserver</td>
+<td>Standard_B1s</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1 GiB</td>
+<td style="text-align: center;">32 GiB</td>
+</tr>
+<tr>
+<td>vm-agent-appserver</td>
+<td>Standard_B1s</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1 GiB</td>
+<td style="text-align: center;">32 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>Autentikasi administrasi menggunakan pasangan kunci SSH
+(<code>wazuh-azure</code>); variabel didefinisikan pada
+<code>terraform.tfvars</code>.</p>
+<h3 id="instalasi-wazuh-manager">4.2 Instalasi Wazuh Manager</h3>
+<p>Instalasi <em>all-in-one</em> (<em>manager</em>, <em>indexer</em>,
+<em>dashboard</em>) menggunakan skrip resmi:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fSL</span> <span class="at">-o</span> wazuh-install.sh https://packages.wazuh.com/4.10/wazuh-install.sh</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> wazuh-install.sh <span class="at">-a</span> <span class="at">-o</span></span></code></pre></div>
+<p><strong>Dashboard:</strong> <code>https://4.193.177.161</code><br />
+<strong>Registrasi agent:</strong> port <code>1515</code>, alamat
+manager privat <code>10.0.1.4</code>.</p>
+<p><strong>[SS-1]</strong> Tangkapan layar halaman login Wazuh
+Dashboard.</p>
+<h3 id="instalasi-wazuh-agent">4.3 Instalasi Wazuh Agent</h3>
+<p>Repositori APT:</p>
+<pre class="text"><code>deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main</code></pre>
+<p>Versi <em>agent</em> diselaraskan dengan <em>manager</em>:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apt-get</span> install <span class="at">-y</span> <span class="at">--allow-downgrades</span> wazuh-agent=4.10.0-1</span></code></pre></div>
+<p>Konfigurasi alamat manager pada
+<code>/var/ossec/etc/ossec.conf</code>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode xml"><code class="sourceCode xml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">address</span>&gt;10.0.1.4&lt;/<span class="kw">address</span>&gt;</span></code></pre></div>
+<p>Registrasi:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/var/ossec/bin/agent-auth</span> <span class="at">-m</span> 10.0.1.4 <span class="at">-A</span> vm-agent-webserver</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/var/ossec/bin/agent-auth</span> <span class="at">-m</span> 10.0.1.4 <span class="at">-A</span> vm-agent-appserver</span></code></pre></div>
+<p>Verifikasi pada <em>manager</em>:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/var/ossec/bin/agent_control</span> <span class="at">-l</span></span></code></pre></div>
+<p>Hasil verifikasi:</p>
+<pre class="text"><code>ID: 001, Name: vm-agent-appserver, IP: any, Active
+ID: 002, Name: vm-agent-webserver, IP: any, Active</code></pre>
+<p><strong>[SS-2]</strong> Tangkapan layar modul <strong>Agents</strong>
+pada dashboard (kedua agent berstatus Active).</p>
+<h3 id="penerapan-custom-rules">4.4 Penerapan Custom Rules</h3>
+<p>Berkas aturan: <code>config/wazuh/local_rules.xml</code>,
+di-<em>deploy</em> ke <code>/var/ossec/etc/rules/local_rules.xml</code>
+pada <em>manager</em>.</p>
+<p>Validasi sebelum restart:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">/var/ossec/bin/wazuh-analysisd</span> <span class="at">-t</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">systemctl</span> restart wazuh-manager</span></code></pre></div>
+<p>Cuplikan aturan korelasi:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode xml"><code class="sourceCode xml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">rule</span> <span class="ot">id=</span><span class="st">&quot;100103&quot;</span> <span class="ot">level=</span><span class="st">&quot;14&quot;</span> <span class="ot">frequency=</span><span class="st">&quot;5&quot;</span> <span class="ot">timeframe=</span><span class="st">&quot;120&quot;</span>&gt;</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">if_matched_group</span>&gt;ddos&lt;/<span class="kw">if_matched_group</span>&gt;</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">description</span>&gt;DDoS: Confirmed attack — correlated indicators (active response)&lt;/<span class="kw">description</span>&gt;</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">group</span>&gt;ddos,attack,active_response,&lt;/<span class="kw">group</span>&gt;</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">rule</span>&gt;</span></code></pre></div>
+<h3 id="implementasi-soar-active-response-mitigasi-otomatis">4.5
+Implementasi SOAR — Active Response (Mitigasi Otomatis)</h3>
+<p>Kapabilitas <strong>SOAR</strong> (<em>Security Orchestration,
+Automation and Response</em>) diwujudkan melalui rantai <strong>deteksi
+(rules) → orkestrasi (manager <code>execd</code>) → respons (active
+response di agent)</strong>.</p>
+<table>
+<colgroup>
+<col style="width: 51%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr>
+<th>Komponen SOAR</th>
+<th>Implementasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deteksi</td>
+<td>Custom rules 100100–100103 (<code>local_rules.xml</code>)</td>
+</tr>
+<tr>
+<td>Orkestrasi</td>
+<td>Wazuh Manager <code>analysisd</code> + <code>execd</code></td>
+</tr>
+<tr>
+<td>Respons</td>
+<td><code>firewall-drop</code> —
+<code>iptables -I INPUT -s &lt;SRCIP&gt; -j DROP</code></td>
+</tr>
+<tr>
+<td>Scope</td>
+<td><code>location: local</code> (eksekusi di agent sumber alert)</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>Rule <strong>100100</strong> (HTTP rate), <strong>100101</strong>
+(SYN, level ≥12), <strong>100103</strong> (korelasi DDoS)</td>
+</tr>
+<tr>
+<td>Timeout blokir</td>
+<td>3600 detik</td>
+</tr>
+</tbody>
+</table>
+<p>Berkas <code>config/wazuh/active-response.xml</code>
+di-<em>deploy</em> ke <code>/var/ossec/etc/ossec.conf</code> pada
+manager menggunakan <code>scripts/deploy-soar.ps1</code> atau
+<code>scripts/deploy-soar-active-response.sh</code>.</p>
+<p>Pada setiap agent, <code>scripts/deploy-soar-agent-enable.sh</code>
+memastikan <em>active response</em> aktif dan binary
+<code>firewall-drop</code> tersedia di
+<code>/var/ossec/active-response/bin/</code>.</p>
+<blockquote>
+<p><strong>Catatan Wazuh 4.10:</strong> Alert disimpan di
+<strong>indexer</strong> dan divisualisasikan lewat Dashboard; berkas
+<code>/var/ossec/logs/alerts/alerts.log</code> umumnya tidak digunakan
+lagi.</p>
+</blockquote>
+<h3 id="nginx-pada-web-server">4.6 Nginx pada Web Server</h3>
+<p>Skrip <code>scripts/setup-nginx-webserver.sh</code> menyiapkan
+halaman lab pada <code>/var/www/html</code> dan log akses pada
+<code>/var/log/nginx/access.log</code> sebagai masukan deteksi HTTP
+flood.</p>
+<hr />
+<h2 id="metodologi-pengujian">5. Metodologi Pengujian</h2>
+<h3 id="lingkungan-pengujian">5.1 Lingkungan Pengujian</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tanggal uji</td>
+<td>1 Juni 2026</td>
+</tr>
+<tr>
+<td>Mesin penguji</td>
+<td>Workstation administrator (Windows)</td>
+</tr>
+<tr>
+<td>Target HTTP</td>
+<td><code>http://20.212.116.217</code></td>
+</tr>
+<tr>
+<td>Manager API/Dashboard</td>
+<td><code>https://4.193.177.161</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="prosedur-pengujian">5.2 Prosedur Pengujian</h3>
+<p><strong>Uji 1 — Konektivitas infrastruktur</strong></p>
+<ol type="1">
+<li>Verifikasi SSH ke ketiga VM.</li>
+<li>Verifikasi dashboard dapat diakses via HTTPS.</li>
+<li>Verifikasi <code>agent_control -l</code> menampilkan agent
+Active.</li>
+</ol>
+<p><strong>Uji 2 — Baseline (trafik normal)</strong></p>
+<ol type="1">
+<li>Akses manual <code>http://20.212.116.217</code> beberapa kali.</li>
+<li>Amati event di dashboard tanpa alert DDoS level tinggi.</li>
+</ol>
+<p><strong>Uji 3 — Simulasi HTTP flood (terkontrol)</strong></p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="op">..</span><span class="dv">150</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Invoke-WebRequest</span> <span class="op">-</span>Uri <span class="st">&quot;http://20.212.116.217/&quot;</span> <span class="op">-</span>UseBasicParsing <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Uji 4 — Verifikasi alert (deteksi)</strong></p>
+<ol type="1">
+<li>Buka modul <strong>Threat hunting</strong> / <strong>Security
+events</strong> di Dashboard (<code>https://4.193.177.161</code>).</li>
+<li>Filter: <code>rule.id:100100</code> atau <code>rule.id:100103</code>
+atau <code>rule.groups:ddos</code>.</li>
+<li>Dokumentasikan waktu, level, dan agent sumber.</li>
+</ol>
+<p><strong>Uji 5 — Deploy dan verifikasi SOAR (mitigasi)</strong></p>
+<ol type="1">
+<li>Jalankan <code>scripts/deploy-soar.ps1</code> dari workstation
+Windows.</li>
+<li>Ulangi simulasi HTTP flood (PowerShell
+<code>Invoke-WebRequest</code> loop).</li>
+<li>Verifikasi di agent web (Azure Portal → <strong>Run
+command</strong>):</li>
+</ol>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-40</span> /var/ossec/logs/active-responses.log</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">iptables</span> <span class="at">-L</span> INPUT <span class="at">-n</span> <span class="at">-v</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-10</span></span></code></pre></div>
+<ol start="4" type="1">
+<li>Kriteria sukses: log memuat <code>firewall-drop</code> dan baris
+<code>DROP</code> untuk IP penyerang.</li>
+</ol>
+<p><strong>Uji 6 — SYN flood (opsional)</strong></p>
+<p>Hanya pada VM penyerang terpisah dalam lab:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">hping3</span> <span class="at">-S</span> <span class="at">-p</span> 80 <span class="at">--flood</span> <span class="op">&lt;</span>IP_PUBLIK_WEB<span class="op">&gt;</span></span></code></pre></div>
+<blockquote>
+<p><strong>Peringatan etis:</strong> Uji hanya pada infrastruktur milik
+sendiri. Dilarang mengarahkan serangan ke sistem pihak ketiga.</p>
+</blockquote>
+<h3 id="metrik-evaluasi">5.3 Metrik Evaluasi</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metrik</th>
+<th>Kriteria keberhasilan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ketersediaan manager</td>
+<td><code>systemctl is-active wazuh-manager</code> = active</td>
+</tr>
+<tr>
+<td>Registrasi agent</td>
+<td>Dua agent Active di <code>agent_control -l</code></td>
+</tr>
+<tr>
+<td>Validasi rules</td>
+<td><code>wazuh-analysisd -t</code> tanpa error</td>
+</tr>
+<tr>
+<td>Deteksi simulasi</td>
+<td>Alert rule 100100/100103 di Dashboard atau log SOAR</td>
+</tr>
+<tr>
+<td>Mitigasi otomatis</td>
+<td><code>firewall-drop</code> + iptables DROP IP penyerang</td>
+</tr>
+<tr>
+<td>Visualisasi</td>
+<td>Dashboard + <code>active-responses.log</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="hasil-dan-pembahasan">6. Hasil dan Pembahasan</h2>
+<h3 id="hasil-implementasi-infrastruktur">6.1 Hasil Implementasi
+Infrastruktur</h3>
+<p>Implementasi Terraform berhasil membuat 17 sumber daya Azure,
+termasuk VNet, subnet, NSG, NIC, IP publik statis, dan tiga VM Ubuntu
+22.04. Segmentasi jaringan sesuai desain: <em>manager</em> pada
+<code>10.0.1.0/24</code> dan <em>agent</em> pada
+<code>10.0.2.0/24</code>.</p>
+<p><strong>[SS-3]</strong> Resource Group <code>rg-wazuh-siem</code> di
+Azure Portal.</p>
+<h3 id="hasil-instalasi-wazuh">6.2 Hasil Instalasi Wazuh</h3>
+<table>
+<thead>
+<tr>
+<th>Komponen</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>wazuh-manager</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>wazuh-indexer</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>wazuh-dashboard</td>
+<td>Dapat diakses (HTTPS)</td>
+</tr>
+<tr>
+<td>Agent vm-agent-appserver (001)</td>
+<td>Active</td>
+</tr>
+<tr>
+<td>Agent vm-agent-webserver (002)</td>
+<td>Active</td>
+</tr>
+</tbody>
+</table>
+<p>Dashboard pada menu <strong>Overview</strong> dapat menampilkan
+ringkasan alert 24 jam terakhir (severity medium/low) meskipun modul
+<strong>Agents</strong> perlu diperiksa secara eksplisit untuk daftar
+<em>endpoint</em>.</p>
+<h3 id="kendala-implementasi-dan-solusi">6.3 Kendala Implementasi dan
+Solusi</h3>
+<p><strong>Tabel 4 — Kendala implementasi dan solusi</strong></p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 28%" />
+<col style="width: 31%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">No.</th>
+<th>Kendala</th>
+<th>Penyebab</th>
+<th>Solusi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>Perintah <code>az</code>/<code>terraform</code> tidak dikenali</td>
+<td>PATH belum terkonfigurasi di Windows</td>
+<td>Instalasi ulang + refresh environment</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>Bootstrap gagal <code>set: pipefail</code></td>
+<td>Line ending CRLF pada skrip cloud-init</td>
+<td><code>sed -i 's/\r$//'</code>; gunakan <code>/bin/bash</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td><code>wazuh-install.sh</code> berisi XML</td>
+<td>URL unduhan salah / tidak pakai <code>curl -fSL</code></td>
+<td>Gunakan <code>packages.wazuh.com/4.10/wazuh-install.sh</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>Repo agent HTTP 403</td>
+<td>Path APT <code>4.x/stable</code> salah</td>
+<td>Gunakan <code>4.x/apt stable main</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td><code>agent-auth</code> gagal versi</td>
+<td>Agent 4.14 vs manager 4.10</td>
+<td><code>apt install wazuh-agent=4.10.0-1 --allow-downgrades</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td><code>client.keys</code> kosong</td>
+<td>Registrasi belum sukses</td>
+<td>Ulangi <code>agent-auth</code> setelah versi selaras</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td><code>wazuh-manager</code> gagal restart</td>
+<td>Sintaks <code>local_rules.xml</code> tidak valid</td>
+<td>Ganti <code>if_matched_rules</code> → <code>if_matched_group</code>;
+<code>frequency</code> wajib dengan <code>if_matched_sid</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td>Deploy SOAR gagal (CRLF)</td>
+<td>Skrip Windows line endings</td>
+<td><code>sed -i 's/\r$//'</code>; perbaiki
+<code>deploy-soar.ps1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Kendala nomor 7–8 menunjukkan pentingnya validasi aturan
+(<code>wazuh-analysisd -t</code>) dan normalisasi line ending skrip
+bootstrap/deploy.</p>
+<h3 id="hasil-pengujian-deteksi-ddos">6.4 Hasil Pengujian Deteksi
+DDoS</h3>
+<p>Setelah aturan valid dan simulasi HTTP dijalankan:</p>
+<ul>
+<li>Log Nginx pada agent web (<code>/var/log/nginx/access.log</code>)
+meningkat sesuai jumlah permintaan uji.</li>
+<li>Alert <strong>rule 100100</strong> (HTTP rate) dan/atau <strong>rule
+100103</strong> (korelasi) muncul pada Wazuh Dashboard (filter
+<code>rule.groups:ddos</code>).</li>
+<li>Berkas <code>alerts.log</code> tidak digunakan pada Wazuh 4.10;
+bukti deteksi utama: <strong>Dashboard</strong> + payload JSON pada
+<code>active-responses.log</code>.</li>
+</ul>
+<p><strong>[SS-4]</strong> Filter Security Events:
+<code>rule.id:100103</code> atau <code>rule.groups:ddos</code>.</p>
+<h3 id="hasil-pengujian-soar-mitigasi-otomatis-terverifikasi">6.5 Hasil
+Pengujian SOAR — Mitigasi Otomatis (Terverifikasi)</h3>
+<p>Pengujian pada <strong>1 Juni 2026, 09:51:13 UTC</strong> membuktikan
+rantai SOAR end-to-end:</p>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 69%" />
+</colgroup>
+<thead>
+<tr>
+<th>Bukti</th>
+<th>Nilai / hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rule terpicu</td>
+<td><strong>100103</strong>, level <strong>14</strong> — <em>DDoS:
+Confirmed attack — correlated indicators (active response)</em></td>
+</tr>
+<tr>
+<td>Agent</td>
+<td><code>vm-agent-webserver</code> (ID 002), IP
+<code>10.0.2.4</code></td>
+</tr>
+<tr>
+<td>IP penyerang (lab)</td>
+<td><code>36.71.166.91</code> (workstation administrator)</td>
+</tr>
+<tr>
+<td>Active response</td>
+<td><code>active-response/bin/firewall-drop</code> — status
+<strong>Starting</strong> → <strong>Ended</strong></td>
+</tr>
+<tr>
+<td>Mitigasi jaringan</td>
+<td><code>iptables</code>: <strong>DROP</strong> all traffic dari
+<code>36.71.166.91</code> (58 paket diblokir)</td>
+</tr>
+<tr>
+<td>Dampak operasional</td>
+<td>HTTP dan SSH dari IP tersebut ke VM agent <strong>timeout</strong>
+setelah mitigasi (sesuai tujuan blokir)</td>
+</tr>
+</tbody>
+</table>
+<p>Cuplikan log (<code>/var/ossec/logs/active-responses.log</code>):</p>
+<pre class="text"><code>2026/06/01 09:51:13 active-response/bin/firewall-drop: Starting
+...&quot;rule&quot;:{&quot;level&quot;:14,&quot;description&quot;:&quot;DDoS: Confirmed attack — correlated indicators (active response)&quot;,&quot;id&quot;:&quot;100103&quot;...
+2026/06/01 09:51:13 active-response/bin/firewall-drop: Ended
+Chain INPUT: DROP  all  --  *  *  36.71.166.91  0.0.0.0/0</code></pre>
+<p><strong>[SS-7]</strong> Output Azure Run command —
+<code>active-responses.log</code> dan <code>iptables -L</code>.</p>
+<h3 id="pembahasan">6.6 Pembahasan</h3>
+<ol type="1">
+<li><strong>Segmentasi jaringan</strong> membatasi port 1514/1515 dari
+subnet agent ke manager, mengurangi eksposur layanan Wazuh.</li>
+<li><strong>Keselarasan versi</strong> manager–agent (4.10.0-1) wajib
+agar <code>agent-auth</code> berhasil.</li>
+<li><strong>Custom rules</strong> di Wazuh 4.x mensyaratkan
+<code>if_matched_sid</code> / <code>if_matched_group</code> bila memakai
+<code>frequency</code> dan <code>timeframe</code>.</li>
+<li><strong>SOAR</strong> di lab ini diimplementasikan dengan <em>active
+response</em> bawaan Wazuh (<code>firewall-drop</code>), bukan platform
+SOAR terpisah (Splunk SOAR, Cortex XSOAR, dll.); konsep
+orkestrasi–respons tetap sama.</li>
+<li><strong>Rule 100103</strong> sebagai korelasi lebih representatif
+untuk laporan SOAR daripada rule 100100 saja, karena memerlukan multiple
+indikator <code>ddos</code> dalam 120 detik sebelum mitigasi
+dipicu.</li>
+<li>Pemblokiran IP penyerang secara tidak sengaja mencakup SSH
+administrator ke agent; untuk lab, verifikasi dilakukan melalui Azure
+<strong>Run command</strong> atau SSH via manager
+(<code>10.0.2.4</code>).</li>
+</ol>
+<hr />
+<h2 id="kesimpulan-dan-saran">7. Kesimpulan dan Saran</h2>
+<h3 id="kesimpulan">7.1 Kesimpulan</h3>
+<ol type="1">
+<li>Kerangka <strong>SIEM</strong> MIKS dipertahankan: Wazuh pada Azure
+(manager, indexer, dashboard, dua agent) sesuai
+<code>Architecture.md</code>.</li>
+<li>Dua agent terhubung dengan status <strong>Active</strong>; log
+terpusat dan divisualisasikan di Dashboard.</li>
+<li><strong>Deteksi DDoS otomatis</strong> berhasil melalui custom rules
+<strong>100099–100103</strong>.</li>
+<li><strong>Mitigasi DDoS otomatis (SOAR)</strong> terverifikasi: rule
+<strong>100103</strong> memicu <code>firewall-drop</code>, IP penyerang
+diblokir di iptables agent web.</li>
+<li>Requirement <em>maintain SIEM</em> dan <em>incorporate SOAR for
+automated detection and mitigation of DDoS</em>
+<strong>terpenuhi</strong> pada lingkungan lab.</li>
+</ol>
+<h3 id="saran">7.2 Saran</h3>
+<ol type="1">
+<li>Mengotomatisasi <em>deploy</em> aturan dan <em>active response</em>
+menggunakan Ansible setelah Terraform.</li>
+<li>Menambahkan integrasi notifikasi (e-mail, Telegram, atau
+webhook).</li>
+<li>Menguji <em>SYN flood</em> dengan dokumentasi dampak pada
+<code>kern.log</code> dan aturan 100101.</li>
+<li>Menerapkan pembatasan SSH (IP administrator saja) dan mengaktifkan
+password enrollment untuk lingkungan non-lab.</li>
+<li>Menjalankan <code>terraform destroy</code> setelah praktikum untuk
+menghemat kredit Azure for Students.</li>
+</ol>
+<hr />
+<h2 id="daftar-pustaka">8. Daftar Pustaka</h2>
+<ol type="1">
+<li>Wazuh, Inc. (2024). <em>Wazuh documentation</em>.
+https://documentation.wazuh.com<br />
+</li>
+<li>Wazuh, Inc. <em>Ruleset XML syntax — Rules</em>.
+https://documentation.wazuh.com/current/user-manual/ruleset/ruleset-xml-syntax/rules.html<br />
+</li>
+<li>Microsoft Corporation. <em>Azure Virtual Network documentation</em>.
+https://learn.microsoft.com/azure/virtual-network/<br />
+</li>
+<li>Microsoft Corporation. <em>Network security groups</em>.
+https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview<br />
+</li>
+<li>HashiCorp. <em>Terraform Azure Provider documentation</em>.
+https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs<br />
+</li>
+<li>National Institute of Standards and Technology. (2012). <em>Computer
+Security Incident Handling Guide</em> (SP 800-61 Rev. 2).<br />
+</li>
+<li>Moustachev, N., et al. (2018). <em>Understanding and mitigating DDoS
+attacks</em>. IEEE Communications Surveys &amp; Tutorials.
+<em>(sesuaikan dengan referensi yang disyaratkan dosen)</em><br />
+</li>
+<li>Dokumen proyek: <code>Architecture.md</code>,
+<code>README.md</code>, <code>config/wazuh/local_rules.xml</code>.</li>
+</ol>
+<hr />
+<h2 id="lampiran">9. Lampiran</h2>
+<h3 id="lampiran-a-output-terraform-contoh">Lampiran A — Output
+Terraform (contoh)</h3>
+<pre class="text"><code>wazuh_manager_public_ip   = &quot;4.193.177.161&quot;
+agent_webserver_public_ip = &quot;20.212.116.217&quot;
+agent_appserver_public_ip = &quot;4.193.174.166&quot;
+dashboard_url             = &quot;https://4.193.177.161&quot;
+wazuh_manager_private_ip  = &quot;10.0.1.4&quot;</code></pre>
+<h3 id="lampiran-b-output-agent_control--l">Lampiran B — Output
+<code>agent_control -l</code></h3>
+<pre class="text"><code>Wazuh agent_control. List of available agents:
+   ID: 000, Name: vm-wazuh-manager (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: vm-agent-appserver, IP: any, Active
+   ID: 002, Name: vm-agent-webserver, IP: any, Active</code></pre>
+<h3 id="lampiran-c-custom-rules-local_rules.xml">Lampiran C — Custom
+Rules (<code>local_rules.xml</code>)</h3>
+<p>Lihat berkas lengkap pada: <a
+href="./config/wazuh/local_rules.xml"><code>config/wazuh/local_rules.xml</code></a>.</p>
+<h3 id="lampiran-d-perintah-operasional-penting">Lampiran D — Perintah
+Operasional Penting</h3>
+<table>
+<thead>
+<tr>
+<th>Operasi</th>
+<th>Perintah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH ke manager</td>
+<td><code>ssh -i ~/.ssh/wazuh-azure azureuser@4.193.177.161</code></td>
+</tr>
+<tr>
+<td>Cek agent</td>
+<td><code>sudo /var/ossec/bin/agent_control -l</code></td>
+</tr>
+<tr>
+<td>Tes rules</td>
+<td><code>sudo /var/ossec/bin/wazuh-analysisd -t</code></td>
+</tr>
+<tr>
+<td>Simulasi HTTP</td>
+<td><code>Invoke-WebRequest</code> loop ke
+<code>20.212.116.217</code></td>
+</tr>
+<tr>
+<td>Hapus infrastruktur</td>
+<td><code>cd terraform &amp;&amp; terraform destroy</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="lampiran-e-checklist-bukti-laporan">Lampiran E — Checklist Bukti
+Laporan</h3>
+<p><strong>Tabel 5 — Checklist screenshot</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Kode</th>
+<th>Bukti</th>
+<th style="text-align: center;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">SS-1</td>
+<td>Login Wazuh Dashboard</td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-2</td>
+<td>Agents (001, 002 Active)</td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-3</td>
+<td>Azure Resource Group</td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-4</td>
+<td>Security Events (rule 100103 / ddos)</td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-5</td>
+<td>Halaman Nginx <code>http://20.212.116.217</code></td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-6</td>
+<td>Output <code>terraform apply</code> sukses</td>
+<td style="text-align: center;">☐</td>
+</tr>
+<tr>
+<td style="text-align: center;">SS-7</td>
+<td><code>firewall-drop</code> + iptables DROP (Run command)</td>
+<td style="text-align: center;">☑</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lampiran-f-pemetaan-rule-id-desain-vs-implementasi">Lampiran F —
+Pemetaan Rule ID (Desain vs Implementasi)</h3>
+<table>
+<colgroup>
+<col style="width: 51%" />
+<col style="width: 28%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: center;">ID Desain
+(<code>Architecture.md</code>)</th>
+<th style="text-align: center;">ID Implementasi</th>
+<th>Keterangan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">100001</td>
+<td style="text-align: center;">100100 (+ base 100099)</td>
+<td>HTTP rate — sintaks <code>if_matched_sid</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">100002</td>
+<td style="text-align: center;">100101</td>
+<td>SYN flood</td>
+</tr>
+<tr>
+<td style="text-align: center;">100003</td>
+<td style="text-align: center;">100102 (+ base 100109)</td>
+<td>UDP flood</td>
+</tr>
+<tr>
+<td style="text-align: center;">100004</td>
+<td style="text-align: center;">100103</td>
+<td>Korelasi + active response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lampiran-g-log-soar-active-responses.log">Lampiran G — Log SOAR
+(<code>active-responses.log</code>)</h3>
+<pre class="text"><code>2026/06/01 09:51:13 active-response/bin/firewall-drop: Starting
+Rule id: 100103 | level: 14 | agent: vm-agent-webserver (002)
+srcip: 36.71.166.91 | action: iptables DROP
+2026/06/01 09:51:13 active-response/bin/firewall-drop: Ended</code></pre>
+<h3 id="lampiran-h-diagram-arsitektur">Lampiran H — Diagram
+Arsitektur</h3>
+<p>Salin diagram Mermaid dari <a
+href="./Architecture.md"><code>Architecture.md</code></a> ke dokumen
+pengumpulan akhir (PDF) atau render menggunakan ekstensi
+Markdown/Mermaid.</p>
+<hr />
+<div data-align="center">
+<p><em>— Akhir Laporan —</em></p>
+</div>
+</body>
+</html>

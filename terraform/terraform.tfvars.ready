@@ -1,0 +1,10 @@
+# Salin file ini jadi terraform.tfvars (kalau terraform.tfvars hilang):
+#   copy terraform.tfvars.ready terraform.tfvars
+
+location            = "southeastasia"
+resource_group_name = "rg-wazuh-siem"
+admin_username      = "azureuser"
+
+ssh_public_key = <<-EOF
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDIHrNvirq3vA2jVJCdx9xQWnL/HhZ8HgURXw4eo+z4RaBpQT/A7VVfLrXal9ciIdEsVyi/4+ycpNYSosiH/LzEHjKbgV7VrruQU/zZ9qveh0zZbbCxgHjd0JoAC1hzWUdox3yfV5nn8rbQ/rTHAVOQHOgX/E2ebhRS1iO4MOaCALys6St2QxXqKTzSKovmtcRhJ+MEm4fWTyHjTXjfLUICpGy/i2aAUta+RHZFFkvEFYwWEE8wc2K5i0xOR+5/opjbmtw1jj4zDykxi0Wh5u0KlQNMmXoHGmZt0g8vjE7N7ooPmPCOeBmXtp3aupTV/I8Efb4YmSkRZS8qBXvIUgjfOdan9rYAo9gepwm3h0egcDjMLvAYhCy8HjsPtDe3pjHCdD3dE/estGkkSOiAe8R3biZBG2ZpY01MPzRvv4HKz5a/dhr1Z4EOnvwfoVfS9acJJUDzVJO18eNEwrg0hbXUfVqsJIqeg90GXrP53eTTB8PR6ObDYv+ZTg4s5cVE0T018hAUr+tuJQdtwDTD2sfGLpT4XgVvu8ssOjTNSna0fT/zjAQiOjAQQVZRwfbYAqK1L7zaXlsyn7kFb6h+gGlWfL+f2BaFdtTLrMpGuA3boBZEhmG8FsYqvkBDtPzX+Aw5xOTks8GwVx0yDRzWSNRF4krHTnVYDsDudAW4p+JAnw== natha@skibidibook
+EOF

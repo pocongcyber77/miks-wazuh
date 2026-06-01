@@ -1,0 +1,38 @@
+#cloud-config
+hostname: ${hostname}
+manage_etc_hosts: true
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - curl
+  - apt-transport-https
+  - lsb-release
+  - gnupg2
+  - jq
+
+write_files:
+  - path: /opt/wazuh-bootstrap/install-manager.sh
+    encoding: b64
+    content: ${install_script_b64}
+    permissions: "0755"
+  - path: /opt/wazuh-bootstrap/local_rules.xml
+    encoding: b64
+    content: ${local_rules_b64}
+    permissions: "0644"
+  - path: /opt/wazuh-bootstrap/active-response.xml
+    encoding: b64
+    content: ${active_response_b64}
+    permissions: "0644"
+  - path: /etc/wazuh-bootstrap.env
+    content: |
+      WAZUH_VERSION=${wazuh_version}
+      WAZUH_INSTALLER_TAG=${wazuh_installer_tag}
+      MANAGER_IP=${manager_ip}
+      ADMIN_USER=${admin_username}
+
+runcmd:
+  - mkdir -p /opt/wazuh-bootstrap
+  - sed -i 's/\r$//' /opt/wazuh-bootstrap/*.sh 2>/dev/null || true
+  - /bin/bash /opt/wazuh-bootstrap/install-manager.sh 2>&1 | tee /var/log/wazuh-bootstrap.log

@@ -1,0 +1,40 @@
+<!--
+  SOAR active response — merge into /var/ossec/etc/ossec.conf (Wazuh manager)
+-->
+<ossec_config>
+
+  <command>
+    <name>firewall-drop</name>
+    <executable>firewall-drop</executable>
+    <timeout_allowed>yes</timeout_allowed>
+  </command>
+
+  <!-- HTTP rate DDoS (lab: direct trigger on 100100) -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>100100</rules_id>
+    <timeout>3600</timeout>
+  </active-response>
+
+  <!-- SYN flood -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>100101</rules_id>
+    <level>12</level>
+    <timeout>3600</timeout>
+  </active-response>
+
+  <!-- Correlated DDoS -->
+  <active-response>
+    <disabled>no</disabled>
+    <command>firewall-drop</command>
+    <location>local</location>
+    <rules_id>100103</rules_id>
+    <timeout>3600</timeout>
+  </active-response>
+
+</ossec_config>

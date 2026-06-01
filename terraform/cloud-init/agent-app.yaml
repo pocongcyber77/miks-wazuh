@@ -1,0 +1,31 @@
+#cloud-config
+hostname: ${hostname}
+manage_etc_hosts: true
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - curl
+  - apt-transport-https
+  - lsb-release
+  - gnupg2
+
+write_files:
+  - path: /opt/wazuh-bootstrap/install-agent.sh
+    encoding: b64
+    content: ${install_script_b64}
+    permissions: "0755"
+  - path: /etc/wazuh-bootstrap.env
+    content: |
+      WAZUH_VERSION=${wazuh_version}
+      MANAGER_IP=${manager_ip}
+      AGENT_NAME=${agent_name}
+      WITH_NGINX=${with_nginx}
+      ADMIN_USER=${admin_username}
+
+runcmd:
+  - mkdir -p /opt/wazuh-bootstrap
+  - sed -i 's/\r$//' /opt/wazuh-bootstrap/*.sh 2>/dev/null || true
+  - sleep 180
+  - /bin/bash /opt/wazuh-bootstrap/install-agent.sh 2>&1 | tee /var/log/wazuh-bootstrap.log
